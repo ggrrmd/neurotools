@@ -2,6 +2,10 @@
 
 Numeração: **1.x** para entregas com novidades (novas escalas, critérios, relatórios ou seções); **1.x.y** para correções pequenas; **2.0** reservado para mudança grande de estrutura.
 
+## 1.3.5 (28 de novembro de 2026)
+
+- Folha com cabeçalho e rodapé: o nome do médico saía duplicado no alto da folha, porque o navegador imprimia o próprio cabeçalho (data, título e número da página). A página agora é impressa sem margem do navegador, com os espaços definidos pela própria folha. O mesmo ajuste foi feito na folha do diário de cefaleia mensal (Escalas > Cefaleia).
+
 ## 1.3.4 (28 de novembro de 2026)
 
 - Dados do médico: dois campos opcionais, **Subtítulo 1** e **Subtítulo 2**, que saem abaixo do nome no cabeçalho dos impressos (receituário simples, pedido de exames em Word e PDF, pedido de exames do LME, relatório de foslevodopa e folha com cabeçalho). Em branco, não aparecem. Não entram na receita de controle especial.

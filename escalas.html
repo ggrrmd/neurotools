@@ -1883,7 +1883,7 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
     var med = m.medicoNomeCurto || m.medicoNome ? escH(m.medicoNomeCurto || m.medicoNome) + (reg ? ' (' + escH(reg) + ')' : '') : '';
     var alto = n <= 28 ? 8.1 : n <= 30 ? 7.6 : 7.3;
     return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Diário de cefaleia</title><style>' +
-      '@page{size:A4;margin:11mm 12mm}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.3 Georgia,"Times New Roman",serif;color:#111}' +
+      '@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;padding:11mm 12mm;font:10.5pt/1.3 Georgia,"Times New Roman",serif;color:#111}' +
       'h1{font-size:17pt;margin:0 0 1.5mm}.cab{display:flex;gap:6mm;font-size:10.5pt;margin-bottom:2mm}.cab div{flex:1;border-bottom:.3mm solid #444;padding:0 0 .8mm}.cab div.mes{flex:0 0 62mm}' +
       '.inst{font:8.6pt/1.35 Arial,Helvetica,sans-serif;color:#333;margin:0 0 2.5mm}' +
       'table{width:100%;border-collapse:collapse;font:9pt Arial,Helvetica,sans-serif}th{font-size:8pt;text-transform:uppercase;letter-spacing:.04em;background:#eee;padding:1.4mm 1.5mm;border:.25mm solid #777;text-align:left}' +
@@ -4307,12 +4307,13 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
     var texto = String(st.texto || '').replace(/\s+$/, '');
     var c = st.carimbo ? lerCarimbo() : null, img = '';
     if (c) { var lc = 52, ac = lc * c.h / c.w; if (ac > 34) { ac = 34; lc = ac * c.w / c.h; } img = '<div class="car' + (texto ? '' : ' so') + '"><img src="' + c.src + '" style="width:' + lc.toFixed(1) + 'mm;height:' + ac.toFixed(1) + 'mm" alt=""></div>'; }
-    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + h(nome || 'Folha') + '</title><style>' +
-      '@page{size:A4;margin:12mm 20mm 0}*{box-sizing:border-box}body{margin:0;font:12pt/1.5 Georgia,"Times New Roman",serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Folha com cabeçalho e rodapé</title><style>' +
+      // margem zero: o navegador não imprime o próprio cabeçalho (data, título, página); os espaços ficam por dentro
+      '@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;padding:0 20mm;font:12pt/1.5 Georgia,"Times New Roman",serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       'table.pag{width:100%;border-collapse:collapse}table.pag td{padding:0}' +
-      '.cab{text-align:center;border-bottom:.3mm solid #888;padding:2mm 0 3mm;margin-bottom:8mm;font-family:Arial,Helvetica,sans-serif}.cab .n{font-size:15pt;font-weight:700}.cab .s{font-size:10pt;color:#333;margin-top:.6mm}.cab .r{font-size:9.5pt;color:#444;margin-top:1mm}' +
+      '.cab{text-align:center;border-bottom:.3mm solid #888;padding:14mm 0 3mm;margin-bottom:8mm;font-family:Arial,Helvetica,sans-serif}.cab .n{font-size:15pt;font-weight:700}.cab .s{font-size:10pt;color:#333;margin-top:.6mm}.cab .r{font-size:9.5pt;color:#444;margin-top:1mm}' +
       '.txt{white-space:pre-wrap;text-align:justify}.car{text-align:center;margin-top:12mm;page-break-inside:avoid}.car.so{margin-top:175mm}' +
-      '.esp{height:24mm}.rod{position:fixed;left:0;right:0;bottom:8mm;text-align:center;font:8pt/1.3 Arial,Helvetica,sans-serif;color:#555;border-top:.25mm solid #999;padding-top:2mm}' +
+      '.esp{height:24mm}.rod{position:fixed;left:20mm;right:20mm;bottom:8mm;text-align:center;font:8pt/1.3 Arial,Helvetica,sans-serif;color:#555;border-top:.25mm solid #999;padding-top:2mm}' +
       '</style></head><body>' + (rod ? '<div class="rod">' + h(rod) + '</div>' : '') +
       '<table class="pag"><thead><tr><td>' + cab + '</td></tr></thead><tfoot><tr><td><div class="esp"></div></td></tr></tfoot><tbody><tr><td>' +
       (texto ? '<div class="txt">' + h(texto) + '</div>' : '') + img + '</td></tr></tbody></table></body></html>';
