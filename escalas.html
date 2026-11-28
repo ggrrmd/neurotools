@@ -2472,6 +2472,72 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
     },
     refs: ['Delgado Almandoz JE, Schaefer PW, Goldstein JN, et al. Practical scoring system for the identification of patients with intracerebral hemorrhage at highest risk of harboring an underlying vascular etiology: the Secondary Intracerebral Hemorrhage Score. AJNR Am J Neuroradiol. 2010;31(9):1653-60.']
   });
+  // ---------- Neuroimagem: evolução do sangue na RM e higroma x hematoma subdural crônico (tabelas de conferência) ----------
+  function tabela(cab, linhas) {
+    return el('div', { style: 'overflow-x:auto' }, [el('table', { class: 'tb' }, [el('tr', null, cab.map(function (t) { return el('th', { text: t }); }))]
+      .concat(linhas.map(function (l) { return el('tr', null, l.map(function (x, i) { return el('td', { html: i === 0 ? '<b>' + x + '</b>' : x }); })); })))]);
+  }
+  function lista(itens) { return el('ul', { class: 'dica', style: 'padding-left:18px;margin:0' }, itens.map(function (t) { return el('li', { html: t }); })); }
+  var SANGUE = [
+    ['Hiperaguda', '&lt; 24 h', 'Oxi-Hb intracelular (hemácias íntegras)', 'Iso a levemente hipo', 'Hiper', 'Hiper', 'Hipossinal já presente, sobretudo periférico (desoxi-Hb na borda); centro heterogêneo'],
+    ['Aguda', '1 a 3 dias', 'Desoxi-Hb intracelular', 'Iso a levemente hipo', 'Hipo', 'Hipo', 'Hipossinal acentuado, com <i>blooming</i>'],
+    ['Subaguda precoce', '3 a 7 dias', 'Meta-Hb intracelular', '<b>Hiper</b> (começa na periferia e avança ao centro)', 'Hipo', 'Hipo', 'Hipossinal acentuado'],
+    ['Subaguda tardia', '1 a 4 semanas', 'Meta-Hb extracelular (após lise)', 'Hiper', '<b>Hiper</b>', 'Hiper', 'Hipossinal periférico; o centro pode perder parte do hipossinal'],
+    ['Crônica', '&gt; 1 mês (anos)', 'Hemossiderina e ferritina em macrófagos; cavidade', 'Centro hipo (cavidade) ou iso; halo hipo', 'Centro hiper (cavidade) com <b>halo hipo</b>', 'Centro hipo se cístico, gliose hiper; halo hipo', 'Hipossinal permanente (marca da hemorragia prévia, inclusive micro-hemorragias)']
+  ];
+  NT.def({
+    id: 'rmsangue', area: V, nome: 'Evolução do sangue na RM (T1, T2, FLAIR, SWI)', alias: 'ressonancia rm sangue hemorragia hematoma idade fase hiperaguda aguda subaguda cronica oxihemoglobina desoxihemoglobina metahemoglobina hemossiderina t1 t2 flair swi t2* gre blooming microssangramento',
+    sub: 'Tabela de conferência: o sinal acompanha a degradação da hemoglobina (oxi-Hb, desoxi-Hb, meta-Hb intracelular, meta-Hb extracelular, hemossiderina e ferritina). Valores para hematoma intraparenquimatoso em 1,5 a 3 T.',
+    semPlacar: true,
+    render: function (c, st, k) {
+      c.appendChild(k.card('Escolher a fase', 'Opcional: mostra o resumo da fase na barra abaixo, para copiar.', [k.campos([k.sel('f', 'Fase', SANGUE.map(function (a) { return [a[0], a[0] + ' (' + a[1].replace('&lt;', '<').replace('&gt;', '>') + ')']; }), { largo: true })])]));
+      c.appendChild(k.card('Tabela', null, [tabela(['Fase', 'Tempo aproximado', 'Produto predominante', 'T1', 'T2', 'FLAIR', 'SWI (e T2*-GRE)'], SANGUE)]));
+      c.appendChild(k.card('Mnemônico', 'Primeira letra para T1, segunda para T2 (I = iso, B = <i>bright</i>, D = <i>dark</i>): <i>It Be, Iddy Biddy, Baby Doo Doo</i>.', [
+        tabela(['Fase', 'T1 / T2'], [['Hiperaguda', 'Iso / Bright'], ['Aguda', 'Iso / Dark'], ['Subaguda precoce', 'Bright / Dark'], ['Subaguda tardia', 'Bright / Bright'], ['Crônica', 'Dark / Dark']])]));
+      c.appendChild(k.card('Pontos práticos', null, [lista([
+        '<b>Tempos variáveis.</b> Os intervalos são aproximados. A evolução muda com o tamanho do hematoma, o hematócrito, a oxigenação local, a coagulopatia e o campo magnético. Hematomas grandes evoluem mais devagar no centro do que na periferia.',
+        '<b>Sensibilidade do SWI.</b> O SWI (e o T2*-GRE) é a sequência mais sensível em qualquer fase, inclusive na hiperaguda. O hipossinal é desproporcional ao tamanho real da lesão (<i>blooming</i>). É a base para contar micro-hemorragias (critério de Boston 2.0, monitoramento de ARIA-H).',
+        '<b>Mapa de fase.</b> Ajuda a separar sangue (paramagnético) de calcificação (diamagnética). A convenção de sinal depende do fabricante (sistema destro ou canhoto), então convém conferir antes de interpretar.',
+        '<b>Hemorragia subaracnóidea.</b> O FLAIR é muito sensível na fase aguda, com hipersinal nos sulcos, porque a alta PO₂ do líquor retarda a formação de desoxi-Hb. Na fase crônica pode deixar siderose superficial, com hipossinal linear nas superfícies piais no SWI.',
+        '<b>Sinal de alerta.</b> Evolução de sinal atípica ou muito heterogênea, halo de hemossiderina incompleto, realce persistente ou edema desproporcional na fase subaguda tardia sugerem lesão subjacente (neoplasia ou malformação vascular).',
+        'Para coleções subdurais, veja <b>Higroma x hematoma subdural crônico na RM</b>.'])]));
+    },
+    avaliar: function (st) {
+      var a = SANGUE.filter(function (x) { return x[0] === st.f; })[0];
+      if (!a) return { rotulo: 'Tabela de conferência', frase: 'Escolha uma fase para ver o resumo e copiá-lo.' };
+      var tx = function (h) { return h.replace(/<[^>]+>/g, '').replace('&lt;', '<').replace('&gt;', '>'); };
+      var frase = 'Hematoma na fase ' + a[0].toLowerCase() + ' (' + tx(a[1]) + '; ' + tx(a[2]).charAt(0).toLowerCase() + tx(a[2]).slice(1) + '): T1 ' + tx(a[3]).toLowerCase() + '; T2 ' + tx(a[4]).toLowerCase() + '; FLAIR ' + tx(a[5]).toLowerCase() + '; SWI ' + tx(a[6]).charAt(0).toLowerCase() + tx(a[6]).slice(1) + '.';
+      return { rotulo: 'Fase ' + a[0].toLowerCase(), frase: frase, copia: frase };
+    },
+    refs: ['Bradley WG Jr. MR appearance of hemorrhage in the brain. Radiology. 1993;189(1):15-26.', 'Charidimou A, Boulouis G, Frosch MP, Baron JC, Pasi M, Albucher JF, et al. The Boston criteria version 2.0 for cerebral amyloid angiopathy: a multicentre, retrospective, MRI-neuropathology diagnostic accuracy study. Lancet Neurol. 2022;21(8):714-25.']
+  });
+  var HIGROMA = [
+    ['FLAIR', 'Acompanha o líquor (suprimido); às vezes levemente hiper pelo conteúdo proteico', 'Hiper em relação ao líquor (achado mais útil)'],
+    ['T1', 'Igual ao líquor', 'Iso ou hiper em relação ao líquor (meta-Hb, proteínas); frequentemente heterogêneo'],
+    ['Homogeneidade', 'Homogêneo', 'Septações, loculações, nível líquido-líquido (efeito hematócrito), componentes de idades diferentes'],
+    ['Membranas', 'Ausentes', 'Neomembrana com realce ao gadolínio; hipossinal linear no SWI'],
+    ['SWI', 'Sem hipossinal em parte alguma', 'Conteúdo variável; hipossinal nas bordas, membranas ou septos']
+  ];
+  NT.def({
+    id: 'higroma', area: V, nome: 'Higroma x hematoma subdural crônico na RM', alias: 'higroma subdural hematoma subdural cronico hsdc coleção subdural rm ressonancia flair swi neomembrana sinal da veia cortical atrofia',
+    sub: 'Tabela de conferência para coleções subdurais. O hipersinal no SWI indica T2* longo sem efeito de susceptibilidade, como o líquor: é compatível com higroma, mas <b>não exclui</b> hematoma subdural crônico.',
+    semPlacar: true,
+    render: function (c, st, k) {
+      c.appendChild(k.card('Hipersinal no SWI significa líquor?', 'Só em parte. Uma coleção que acompanha o sinal do líquor no SWI pode ainda ser hematoma crônico:', [lista([
+        '<b>Hematoma crônico liquefeito.</b> O conteúdo pode ficar diluído e pobre em produtos paramagnéticos concentrados, e então fica brilhante no SWI, como o líquor.',
+        '<b>Meta-Hb extracelular.</b> Dispersa após a lise (fase subaguda tardia), produz pouco efeito de susceptibilidade e pode aparecer iso ou hiper no SWI.',
+        '<b>Hemossiderina nas bordas.</b> No hematoma crônico ela se concentra nas <b>membranas</b>, não no conteúdo. O sinal útil é um <b>hipossinal linear nas bordas</b> da coleção, mesmo com o centro brilhante.']),
+        el('p', { class: 'dica', html: 'O SWI ajuda mais pelo que mostra na borda (membrana com hemossiderina) do que pelo sinal do conteúdo.' })]));
+      c.appendChild(k.card('Achados que discriminam melhor', null, [tabela(['Critério', 'Higroma', 'Hematoma subdural crônico'], HIGROMA)]));
+      c.appendChild(k.card('Ressalvas', null, [lista([
+        '<b>Higroma pode virar hematoma.</b> O sangramento da neomembrana é um dos mecanismos de formação do hematoma crônico. Coleção com cara de higroma e FLAIR levemente hiper, ou com membrana que realça, merece seguimento.',
+        '<b>Higroma x atrofia.</b> Use o <b>sinal da veia cortical</b>: veias atravessando a coleção indicam espaço subaracnóideo alargado; veias empurradas contra o córtex indicam coleção subdural.',
+        '<b>Na prática:</b> pedir <b>FLAIR, T1 e T1 pós-contraste junto com o SWI</b> antes de chamar de higroma.',
+        'Para a idade do sangue em cada sequência, veja <b>Evolução do sangue na RM</b>.'])]));
+    },
+    avaliar: function () { return { rotulo: 'Tabela de conferência', frase: 'FLAIR hiper em relação ao líquor, heterogeneidade, membranas com realce e hipossinal linear nas bordas no SWI favorecem hematoma subdural crônico.' }; },
+    refs: ['McCluney KW, Yeakley JW, Fenstermacher MJ, Baird SH, Bonmati CM. Subdural hygroma versus atrophy on MR brain scans: "the cortical vein sign". AJNR Am J Neuroradiol. 1992;13(5):1335-9.', 'Senturk S, Guzel A, Bilici A, Takmaz I, Guzel E, Aluclu MU, et al. CT and MR imaging of chronic subdural hematomas: a comparative study. Swiss Med Wkly. 2010;140(23-24):335-40.']
+  });
   // ---------- NIHSS ----------
   var UN = ['UN', 'Não testável'];
   NT.def({
@@ -4066,7 +4132,7 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
   });
 
   // ---------- Toxina botulínica ----------
-  var PROD = { botox: ['Botox (onabotulinumtoxinA)', [100, 200]], dysport: ['Dysport (abobotulinumtoxinA)', [300, 500]], xeomin: ['Xeomin (incobotulinumtoxinA)', [100]], prosigne: ['Prosigne (toxina botulínica tipo A)', [50, 100]] };
+  var PROD = { botox: ['Botox (onabotulinumtoxinA)', [50, 100, 200]], dysport: ['Dysport (abobotulinumtoxinA)', [300, 500]], xeomin: ['Xeomin (incobotulinumtoxinA)', [100]], prosigne: ['Prosigne (toxina botulínica tipo A)', [50, 100]] };
   var TDX = [['dc', 'Distonia cervical', 'G24.3'], ['blef', 'Blefaroespasmo', 'G24.5'], ['ehf', 'Espasmo hemifacial', 'G51.3'], ['dfoc', 'Distonia focal de membro', 'G24.8'],
     ['esp', 'Espasticidade pós-AVC', 'I69.3'], ['espm', 'Espasticidade por outra causa', 'G80.1'], ['mc', 'Migrânea crônica', 'G43.8'], ['sial', 'Sialorreia', 'K11.7'], ['outro', 'Outro (preencher abaixo)', '']];
   var LIN = 10;
@@ -4080,7 +4146,7 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
         k.sel('tdx', 'Indicação', TDX.map(function (d) { return [d[0], d[1] + (d[2] ? ' (' + d[2] + ')' : '')]; }), { largo: true, aoMudar: function () { var d = TDX.filter(function (x) { return x[0] === st.tdx; })[0]; if (d && d[0] !== 'outro') { st.dxNome = d[1]; st.cid = d[2]; NT.abrir(NT.atual); } } }),
         k.txt('dxNome', 'Diagnóstico no texto', { largo: true }), k.txt('cid', 'CID-10')])]));
       c.appendChild(k.card('Produto', null, [k.campos([
-        k.sel('prod', 'Toxina', Object.keys(PROD).map(function (p) { return [p, PROD[p][0]]; }), { aoMudar: function () { st.frasco = String(PROD[st.prod][1][0]); NT.abrir(NT.atual); } }),
+        k.sel('prod', 'Toxina', Object.keys(PROD).map(function (p) { return [p, PROD[p][0]]; }), { aoMudar: function () { var fs = PROD[st.prod][1]; st.frasco = String(fs.indexOf(100) >= 0 ? 100 : fs[0]); NT.abrir(NT.atual); } }),
         k.sel('frasco', 'Frasco', (PROD[st.prod] || PROD.botox)[1].map(function (u) { return [String(u), u + ' U']; })),
         k.num('amp', 'Ampolas (vazio: calcula pelo total)', { inteiro: true })])]));
       var linhas = [];
@@ -4139,6 +4205,190 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
   });
 })();
 
+
+
+// ===================== Impressos (diários para o paciente e folha com cabeçalho) =====================
+(function () {
+  'use strict';
+  var NT = window.NT, el = NT.el;
+  var R = 'Relatórios';
+  function barraNome() { try { return (window.parent.document.getElementById('pacNome') || {}).value || ''; } catch (e) { return ''; } }
+  function medico() { try { return JSON.parse(localStorage.getItem('lme_cfg') || 'null') || {}; } catch (e) { return {}; } }
+  function lerCarimbo() { try { return JSON.parse(localStorage.getItem('nt.carimbo') || 'null'); } catch (e) { return null; } }
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function imprimir(html) {
+    var f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(f);
+    var w = f.contentWindow; w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) { NT.avisar('Não foi possível abrir a impressão neste navegador.'); } setTimeout(function () { f.remove(); }, 60000); }, 350);
+  }
+  window.NTIMP = { imprimirHtml: function (id, st) { return GER[id](st); } };   // usado nos testes
+  // visual comum dos diários (mesmo dos modelos aprovados)
+  var BASE = '*{box-sizing:border-box}body{margin:0;background:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#1a1a1a;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{overflow:hidden;display:flex;flex-direction:column;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}' +
+    'h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;color:#1f3f5f}.sub{font-size:13px;color:#4a4f55}' +
+    '.ln{display:inline-block;border-bottom:1px solid #6b737c;height:16px}.nm{flex-grow:1;border-bottom:1px solid #6b737c;min-height:16px;font-size:13px;padding-left:4px}' +
+    '.inst{display:grid;gap:8px 14px;font-size:11.5px;line-height:1.4;color:#2b2f33;background:#f6f8fa;border:1px solid #d5dbe1;border-radius:6px;padding:10px 14px}.inst strong{color:#1f3f5f}' +
+    '.bx{display:inline-block;width:11px;height:11px;border:1.2px solid #4a4f55;border-radius:2px;vertical-align:-2px;margin-right:3px}' +
+    '.t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#1a1a1a}.t th,.t td{border:1px solid #9aa3ad;text-align:center;vertical-align:middle;padding:0}.t thead th{background:#eef2f6;font-weight:600;padding:4px 3px}.t .g{font-weight:400;color:#4a4f55}' +
+    '.rod{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#4a4f55;margin-top:auto}.rod b{color:#1a1a1a}.rod .tr{font-weight:600;color:#1f3f5f}.med{font-size:10px;color:#6b737c;text-align:right;margin-top:4px}';
+  function doc(titulo, paisagem, corpo) {
+    var w = paisagem ? 1123 : 794, hh = paisagem ? 793 : 1122;
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + h(titulo) + '</title><style>@page{size:A4' + (paisagem ? ' landscape' : '') + ';margin:0}' + BASE +
+      '.pg{width:' + w + 'px;height:' + hh + 'px}</style></head><body>' + corpo + '</body></html>';
+  }
+  function linhaMed() {
+    var m = medico(), reg = [rotuloReg('CRM', m.crm), rotuloReg('RQE', m.rqe)].filter(Boolean).join(' | ');
+    return m.medicoNomeCurto || m.medicoNome ? '<div class="med">' + h(m.medicoNomeCurto || m.medicoNome) + (reg ? ' (' + h(reg) + ')' : '') + '</div>' : '';
+  }
+  function campoNome(st, extra) { return '<div style="display:flex;align-items:flex-end;gap:6px;font-size:13px;flex-grow:1' + (extra || '') + '"><span>Paciente:</span><span class="nm">' + h(st.nome || '') + '</span></div>'; }
+
+  // ---------- diário de cefaleia (30 dias, 2 folhas A4 retrato) ----------
+  function folhaCef(st, folha) {
+    var ini = folha === 1 ? 1 : 16, esc = '', linhas = '';
+    for (var i = 0; i <= 10; i++) esc += '<span style="width:14px;text-align:center">' + i + '</span>';
+    for (var d = ini; d < ini + 15; d++) linhas += '<tr style="height:40px"><td style="text-align:left;padding:4px 6px;vertical-align:top"><div style="font-weight:600;font-size:12.5px;color:#1f3f5f">Dia ' + d + '</div><div style="font-size:11px;color:#4a4f55;margin-top:4px">___/___</div></td>' +
+      '<td style="font-size:11.5px"><span class="bx"></span>Sim <span class="bx" style="margin-left:6px"></span>Não</td><td><div style="display:flex;justify-content:space-between;padding:0 8px;font-size:12px;color:#4a4f55">' + esc + '</div></td><td></td><td></td>' +
+      '<td style="font-size:11.5px"><span class="bx"></span>S <span class="bx" style="margin-left:5px"></span>P <span class="bx" style="margin-left:5px"></span>N</td></tr>';
+    var cab = '<div style="display:flex;flex-direction:column;gap:10px;border-bottom:2px solid #2f5d8a;padding-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h1>Diário de cefaleia</h1><div style="font-size:12px;color:#4a4f55">Folha ' + folha + ' de 2 · dias ' + ini + ' a ' + (ini + 14) + '</div></div>' +
+      '<div style="display:flex;gap:20px;font-size:13px">' + campoNome(st) + (folha === 1 ? '<div style="display:flex;align-items:flex-end;gap:6px"><span>Início:</span><span class="ln" style="width:110px"></span></div>' : '') + '</div></div>';
+    var inst = folha === 1 ? '<div class="inst" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><strong>Preencha todos os dias</strong>, inclusive os dias sem dor (marque "Não"). Anote à noite, antes de dormir.</div><div><strong>Intensidade:</strong> circule o número que melhor representa a pior dor do dia. 0 = sem dor; 10 = a pior dor que já sentiu.</div><div><strong>Medicação:</strong> escreva o nome, a dose e quantos comprimidos tomou para a dor. Se não tomou nada, deixe em branco.</div><div><strong>Aliviou?</strong> S = sim, aliviou bem; P = aliviou em parte; N = não aliviou.</div></div>' : '';
+    var tab = '<table class="t"><colgroup><col style="width:66px"><col style="width:86px"><col style="width:210px"><col style="width:66px"><col style="width:176px"><col style="width:110px"></colgroup><thead><tr style="height:40px;font-size:11.5px"><th>Dia / data</th><th>Teve dor?</th><th>Intensidade da dor<br><span class="g">(circule de 0 a 10)</span></th><th>Duração<br><span class="g">(horas)</span></th><th>Medicação usada<br><span class="g">(nome, dose e quantidade)</span></th><th>Aliviou?' + (folha === 2 ? '<br><span class="g">(sim, parcial, não)</span>' : '') + '</th></tr></thead><tbody>' + linhas + '</tbody></table>';
+    var resumo = folha === 2 ? '<div style="display:flex;flex-direction:column;gap:10px;background:#f6f8fa;border:1px solid #d5dbe1;border-radius:6px;padding:12px 16px;font-size:12.5px"><div style="font-weight:700;font-size:14px;color:#1f3f5f">Resumo dos 30 dias</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px"><div style="display:flex;align-items:flex-end;gap:6px"><span>Dias com dor de cabeça:</span><span class="nm"></span><span>de 30</span></div><div style="display:flex;align-items:flex-end;gap:6px"><span>Dias em que tomou remédio para dor:</span><span class="nm"></span><span>de 30</span></div></div><div style="font-size:11.5px;line-height:1.4;color:#2b2f33">Tomar remédio para dor em 10 ou mais dias por mês pode fazer a dor de cabeça piorar. Por isso é importante anotar todas as vezes, mesmo que seja só um comprimido.</div></div>' : '';
+    var rod = '<div class="rod"' + (folha === 2 ? ' style="justify-content:flex-end"' : '') + '>' + (folha === 1 ? '<div>Continue na folha 2 (dias 16 a 30).</div>' : '') + '<div class="tr">Traga as duas folhas na próxima consulta.</div></div>';
+    return '<div class="pg" style="padding:40px 40px 32px;gap:14px">' + cab + inst + tab + resumo + rod + linhaMed() + '</div>';
+  }
+  // ---------- diário de pressão arterial (7 dias, A4 paisagem) ----------
+  function folhaPA(st) {
+    var linhas = '';
+    for (var d = 1; d <= 7; d++) {
+      linhas += '<tr style="height:52px"><td style="text-align:left;padding:6px 8px;vertical-align:top"><div style="font-weight:600;font-size:13px;color:#1f3f5f">Dia ' + d + '</div><div style="font-size:11.5px;color:#4a4f55;margin-top:8px">___/___</div></td>';
+      for (var p = 0; p < 3; p++) linhas += '<td style="font-size:12px;color:#9aa3ad">:</td><td style="font-size:16px;color:#9aa3ad">×</td><td></td>';
+      linhas += '<td></td></tr>';
+    }
+    var per = '<th>Hora</th><th>Pressão<br><span class="g">máx. × mín.</span></th><th>Pulso</th>';
+    return '<div class="pg" style="padding:40px 44px 32px;gap:14px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px;border-bottom:2px solid #2f5d8a;padding-bottom:10px"><div style="display:flex;flex-direction:column;gap:2px"><h1>Diário de pressão arterial</h1><div class="sub">Registro domiciliar por 7 dias: manhã, tarde e noite</div></div>' +
+      '<div style="display:flex;gap:20px;font-size:13px;flex-grow:1;justify-content:flex-end">' + campoNome(st, ';max-width:420px') + '<div style="display:flex;align-items:flex-end;gap:6px"><span>Braço:</span><span>( ) Direito</span><span>( ) Esquerdo</span></div></div></div>' +
+      '<div class="inst" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><strong>1. Repouso.</strong> Sente-se por 5 minutos antes de medir, costas apoiadas, pés no chão e pernas descruzadas.</div><div><strong>2. Preparo.</strong> Bexiga vazia; sem café, cigarro ou exercício nos 30 minutos anteriores. Não converse durante a medida.</div><div><strong>3. Posição.</strong> Braço apoiado na altura do coração, manguito sobre a pele (sem roupa apertando), sempre no mesmo braço.</div><div><strong>4. Horários.</strong> Manhã: antes do café e dos remédios. Noite: antes do jantar ou de deitar. Anote o valor como aparece no aparelho.</div></div>' +
+      '<table class="t"><colgroup><col style="width:92px"><col style="width:62px"><col style="width:120px"><col style="width:56px"><col style="width:62px"><col style="width:120px"><col style="width:56px"><col style="width:62px"><col style="width:120px"><col style="width:56px"><col></colgroup>' +
+      '<thead><tr style="height:28px"><th rowspan="2">Dia / data</th><th colspan="3" style="font-size:13px;color:#1f3f5f">Manhã</th><th colspan="3" style="font-size:13px;color:#1f3f5f">Tarde</th><th colspan="3" style="font-size:13px;color:#1f3f5f">Noite</th><th rowspan="2" style="padding:0 6px">Sintomas ou observações<br><span class="g" style="font-size:11px">(tontura, dor de cabeça, remédio esquecido)</span></th></tr>' +
+      '<tr style="height:30px;font-size:11px">' + per + per + per + '</tr></thead><tbody>' + linhas + '</tbody></table>' +
+      '<div class="rod"><div>Exemplo de anotação: <b>132 × 84</b>, pulso <b>72</b>. Se a pressão passar de 180 × 110 ou houver sintomas fortes, procure atendimento.</div><div class="tr">Traga esta folha na próxima consulta.</div></div>' + linhaMed() + '</div>';
+  }
+  // ---------- diário de flutuações motoras (Parkinson, 5 dias, A4 paisagem) ----------
+  function folhaFlut(st) {
+    var rem = String(st.remedio || '').trim() || 'Prolopa', dias = '';
+    for (var d = 1; d <= 5; d++) {
+      var doses = '', eps = '';
+      for (var k = 1; k <= 8; k++) doses += '<div style="display:flex;align-items:flex-end;gap:4px;height:24px"><span style="color:#4a4f55;width:14px">' + k + '.</span><span style="flex-grow:1;border-bottom:1px solid #6b737c;height:14px"></span></div>';
+      for (k = 1; k <= 6; k++) eps += '<div style="display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:4px 10px;border-top:1px solid #e3e7eb;height:40px"><div style="display:flex;flex-direction:column;gap:6px;font-size:11px;line-height:1.2"><span><span class="bx"></span>OFF</span><span><span class="bx"></span>Discinesia</span></div><span style="border-bottom:1px solid #6b737c;height:14px;text-align:center;font-size:11px;color:#9aa3ad">:</span><span style="border-bottom:1px solid #6b737c;height:14px;text-align:center;font-size:11px;color:#9aa3ad">:</span></div>';
+      dias += '<div style="border:1px solid #9aa3ad;border-radius:4px;display:flex;flex-direction:column;font-size:11.5px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;background:#eef2f6;border-bottom:1px solid #9aa3ad;padding:7px 10px"><span style="font-weight:700;font-size:14px;color:#1f3f5f">Dia ' + d + '</span><span style="color:#4a4f55">Data: ___/___</span></div>' +
+        '<div style="display:flex;justify-content:space-between;padding:7px 10px;border-bottom:1px solid #d5dbe1"><span>Acordou <span class="ln" style="width:40px;height:14px"></span></span><span>Dormiu <span class="ln" style="width:40px;height:14px"></span></span></div>' +
+        '<div style="padding:7px 10px 4px;font-weight:600;color:#1f3f5f">Horários do ' + h(rem) + '</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:0 10px 8px">' + doses + '</div>' +
+        '<div style="padding:7px 10px 4px;font-weight:600;color:#1f3f5f;border-top:1px solid #d5dbe1">OFF e discinesia</div><div style="display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr);padding:0 10px 2px;font-size:10.5px;color:#4a4f55"><span>Tipo</span><span style="text-align:center">Início</span><span style="text-align:center">Término</span></div>' + eps + '</div>';
+    }
+    return '<div class="pg" style="padding:36px 40px 30px;gap:12px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px;border-bottom:2px solid #2f5d8a;padding-bottom:10px"><div style="display:flex;flex-direction:column;gap:2px"><h1>Diário de flutuações motoras</h1><div class="sub">Doença de Parkinson · registro de 5 dias</div></div>' +
+      '<div style="display:flex;gap:20px;font-size:13px;flex-grow:1;justify-content:flex-end">' + campoNome(st, ';max-width:400px') + '<div style="display:flex;align-items:flex-end;gap:6px"><span>Preenchido por:</span><span class="ln" style="width:150px"></span></div></div></div>' +
+      '<div class="inst" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><strong>' + h(rem) + ':</strong> anote o horário de cada dose logo que tomar. Se não for o comprimido habitual, escreva ao lado (BD, HBS ou dispersível).</div><div><strong>OFF:</strong> período em que o remédio "perde o efeito": mais lentidão, rigidez, tremor ou dificuldade para andar.</div><div><strong>Discinesia:</strong> movimentos involuntários, como balanço do corpo, da cabeça ou dos braços, que surgem com o remédio fazendo efeito.</div><div><strong>Cada episódio:</strong> marque se foi OFF ou discinesia e anote o horário de início e de término.</div></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;height:489px">' + dias + '</div>' +
+      '<div class="rod"><div>Exemplo: marque <b>OFF</b>, início <b>10:30</b>, término <b>11:15</b>.</div><div class="tr">Traga esta folha na próxima consulta.</div></div>' + linhaMed() + '</div>';
+  }
+  // ---------- folha com cabeçalho e rodapé (A4) ----------
+  function folhaLivre(st) {
+    var m = medico(), nome = m.medicoNomeCurto || m.medicoNome || '';
+    var subs = [m.subtitulo1, m.subtitulo2].map(function (t) { return String(t || '').trim(); }).filter(Boolean);
+    var reg = [m.especialidade, rotuloReg('CRM', m.crm), rotuloReg('RQE', m.rqe)].filter(Boolean).join(' | ');
+    var rod = [m.endereco, [m.cidade, m.uf].filter(Boolean).join(' (') + (m.cidade && m.uf ? ')' : ''), m.telefone ? 'Tel. ' + m.telefone : '', m.email].filter(Boolean).join(' | ');
+    var cab = '<div class="cab">' + (nome ? '<div class="n">' + h(nome) + '</div>' : '') + subs.map(function (t) { return '<div class="s">' + h(t) + '</div>'; }).join('') + (reg ? '<div class="r">' + h(reg) + '</div>' : '') + '</div>';
+    var texto = String(st.texto || '').replace(/\s+$/, '');
+    var c = st.carimbo ? lerCarimbo() : null, img = '';
+    if (c) { var lc = 52, ac = lc * c.h / c.w; if (ac > 34) { ac = 34; lc = ac * c.w / c.h; } img = '<div class="car' + (texto ? '' : ' so') + '"><img src="' + c.src + '" style="width:' + lc.toFixed(1) + 'mm;height:' + ac.toFixed(1) + 'mm" alt=""></div>'; }
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + h(nome || 'Folha') + '</title><style>' +
+      '@page{size:A4;margin:12mm 20mm 0}*{box-sizing:border-box}body{margin:0;font:12pt/1.5 Georgia,"Times New Roman",serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      'table.pag{width:100%;border-collapse:collapse}table.pag td{padding:0}' +
+      '.cab{text-align:center;border-bottom:.3mm solid #888;padding:2mm 0 3mm;margin-bottom:8mm;font-family:Arial,Helvetica,sans-serif}.cab .n{font-size:15pt;font-weight:700}.cab .s{font-size:10pt;color:#333;margin-top:.6mm}.cab .r{font-size:9.5pt;color:#444;margin-top:1mm}' +
+      '.txt{white-space:pre-wrap;text-align:justify}.car{text-align:center;margin-top:12mm;page-break-inside:avoid}.car.so{margin-top:175mm}' +
+      '.esp{height:24mm}.rod{position:fixed;left:0;right:0;bottom:8mm;text-align:center;font:8pt/1.3 Arial,Helvetica,sans-serif;color:#555;border-top:.25mm solid #999;padding-top:2mm}' +
+      '</style></head><body>' + (rod ? '<div class="rod">' + h(rod) + '</div>' : '') +
+      '<table class="pag"><thead><tr><td>' + cab + '</td></tr></thead><tfoot><tr><td><div class="esp"></div></td></tr></tfoot><tbody><tr><td>' +
+      (texto ? '<div class="txt">' + h(texto) + '</div>' : '') + img + '</td></tr></tbody></table></body></html>';
+  }
+  var GER = {
+    impcef: function (st) { return doc('Diário de cefaleia', false, folhaCef(st, 1) + folhaCef(st, 2)); },
+    imppa: function (st) { return doc('Diário de pressão arterial', true, folhaPA(st)); },
+    impflut: function (st) { return doc('Diário de flutuações motoras', true, folhaFlut(st)); },
+    impfolha: folhaLivre
+  };
+  function btnImprimir(id, st, rotulo) { return el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:6px 0' }, [el('button', { type: 'button', class: 'btn prim', onclick: function () { imprimir(GER[id](st)); } }, rotulo || 'Imprimir')]); }
+  function prevDica(t) { return el('p', { class: 'dica', html: t }); }
+  function defDiario(id, nome, alias, sub, desc, extra, refs) {
+    NT.def({
+      id: id, area: R, nome: nome, alias: alias, sub: sub, semPlacar: true,
+      inicial: function () { return { nome: barraNome(), remedio: 'Prolopa' }; },
+      render: function (c, st, k) {
+        var kids = [k.campos([k.txt('nome', 'Nome do paciente (opcional; em branco, sai a linha para escrever à mão)', { largo: true })].concat(extra ? [extra(k)] : [])), btnImprimir(id, st, 'Imprimir'), prevDica('Na janela de impressão, escolha a impressora ou "Salvar como PDF". Use papel A4, sem margens extras e com "gráficos de fundo" ativado para manter os tons de cinza.')];
+        c.appendChild(k.card('Folha para o paciente', desc, kids));
+      },
+      avaliar: function () { return { rotulo: 'Impresso para o paciente', frase: 'Entregue a folha e peça para trazê-la preenchida na próxima consulta.' }; },
+      refs: refs
+    });
+  }
+  defDiario('impcef', 'Diário de cefaleia (30 dias, para imprimir)', 'diario cefaleia dor de cabeca 30 dias impresso folha paciente intensidade medicacao alivio duracao',
+    'Duas folhas A4 em retrato (dias 1 a 15 e 16 a 30): dor sim ou não, intensidade de 0 a 10 para circular, duração, medicação usada e alívio. A folha 2 traz o resumo do mês e o aviso sobre uso excessivo de analgésico.',
+    'Duas folhas A4 em retrato. Para transcrever o diário devolvido e calcular dias de dor e de medicação, use o Diário de cefaleia em Escalas, Cefaleia.', null,
+    ['Headache Classification Committee of the International Headache Society (IHS). The International Classification of Headache Disorders, 3rd edition. Cephalalgia. 2018;38(1):1-211.']);
+  defDiario('imppa', 'Diário de pressão arterial (7 dias)', 'diario pressao arterial pa mrpa medida residencial hipertensao hipotensao folha paciente manha tarde noite pulso',
+    'Uma folha A4 em paisagem: 7 dias com hora, pressão e pulso de manhã, à tarde e à noite, coluna de sintomas e instruções de medida em linguagem simples.',
+    'Uma folha A4 em paisagem.', null,
+    ['Barroso WKS, Rodrigues CIS, Bortolotto LA, Mota-Gomes MA, Brandão AA, Feitosa ADM, et al. Diretrizes Brasileiras de Hipertensão Arterial - 2020. Arq Bras Cardiol. 2021;116(3):516-658.']);
+  defDiario('impflut', 'Diário de flutuações motoras (Parkinson, 5 dias)', 'diario flutuacoes motoras parkinson off on discinesia wearing off levodopa prolopa horario dose folha paciente',
+    'Uma folha A4 em paisagem com uma coluna por dia: hora de acordar e de dormir, até 8 horários de levodopa e até 6 episódios de OFF ou discinesia com início e término.',
+    'Uma folha A4 em paisagem. O registro é por episódio (início e término), mais simples para o paciente que o diário de Hauser a cada 30 minutos.',
+    function (k) { return k.txt('remedio', 'Nome da levodopa na folha', { ph: 'Prolopa' }); },
+    ['Hauser RA, Friedlander J, Zesiewicz TA, Adler CH, Seeberger LC, O\'Brien CF, et al. A home diary to assess functional status in patients with Parkinson\'s disease with motor fluctuations and dyskinesia. Clin Neuropharmacol. 2000;23(2):75-81.']);
+
+  NT.def({
+    id: 'impfolha', area: R, nome: 'Folha com cabeçalho e rodapé (A4)', alias: 'folha timbrada papel timbrado cabecalho rodape texto livre carta declaracao orientacao impresso carimbo',
+    sub: 'Folha A4 com os seus dados no cabeçalho (nome, subtítulos, especialidade, CRM e RQE) e no rodapé (endereço e contato). Escreva um texto livre ou deixe em branco para imprimir só a folha timbrada.',
+    semPlacar: true,
+    inicial: function () { return { texto: '', carimbo: false }; },
+    render: function (c, st, k) {
+      var m = medico();
+      if (!(m.medicoNomeCurto || m.medicoNome)) c.appendChild(k.card('Dados do médico', null, [el('p', { class: 'dica', html: 'Os dados do médico ainda não foram preenchidos neste navegador; o cabeçalho e o rodapé sairão vazios. Preencha em <b>Dados do médico</b>, no menu.' })]));
+      var car = lerCarimbo();
+      var kidsCar = [k.chk('carimbo', 'Incluir o carimbo ao fim do texto', { aoMudar: function () { NT.abrir(NT.atual); } })];
+      if (st.carimbo && !car) {
+        var inp = el('input', { type: 'file', accept: 'image/png,image/jpeg' });
+        inp.addEventListener('change', function () { guardarCarimbo(inp.files && inp.files[0]); });
+        kidsCar.push(el('p', { class: 'dica', html: 'Nenhuma foto de carimbo guardada neste navegador. Envie uma imagem (PNG ou JPG, de preferência recortada e com fundo branco); ela fica só neste navegador e serve também para o Pedido de exames.' }), inp);
+      } else if (st.carimbo && car) kidsCar.push(el('div', { style: 'margin:6px 0' }, [el('img', { src: car.src, alt: 'Carimbo guardado', style: 'max-height:70px;max-width:220px;border:1px solid var(--rule,#ddd);border-radius:6px;background:#fff;padding:4px' })]));
+      c.appendChild(k.card('Texto', 'Opcional. As quebras de linha são mantidas. Textos longos continuam em outras folhas, com o cabeçalho e o rodapé em todas.', [(function () { var ar = k.area('texto', null, { ph: 'Escreva aqui o texto da folha (orientações, declaração, encaminhamento...). Em branco, sai só a folha com cabeçalho e rodapé.' }); var ta = ar.querySelector('textarea'); if (ta) { ta.rows = 14; ta.style.minHeight = '260px'; } return ar; })()]));
+      c.appendChild(k.card('Carimbo e impressão', null, kidsCar.concat([btnImprimir('impfolha', st, 'Imprimir folha'), prevDica('Na janela de impressão, escolha a impressora ou "Salvar como PDF", papel A4.')])));
+    },
+    avaliar: function (st) { var t = String(st.texto || '').trim(); return { rotulo: t ? 'Folha com texto' : 'Folha em branco', frase: t ? 'O texto sai entre o cabeçalho e o rodapé' + (st.carimbo ? ', com o carimbo ao fim.' : '.') : 'Sem texto: sai a folha com cabeçalho e rodapé' + (st.carimbo ? ' e o carimbo.' : '.'), copia: t || null }; }
+  });
+  function guardarCarimbo(f) {
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var esc = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * esc), hh = Math.round(img.naturalHeight * esc);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = hh; var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, hh); g.drawImage(img, 0, 0, w, hh);
+        try { localStorage.setItem('nt.carimbo', JSON.stringify({ src: cv.toDataURL('image/jpeg', 0.88), w: w, h: hh, em: new Date().toISOString() })); NT.avisar('Carimbo guardado neste navegador.'); }
+        catch (e) { NT.avisar('A imagem é grande demais para guardar neste navegador. Tente uma foto menor ou mais recortada.'); }
+        NT.abrir(NT.atual);
+      };
+      img.onerror = function () { NT.avisar('Não foi possível ler esta imagem. Use PNG ou JPG.'); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
+})();
 
 (function(){var h=(location.hash||'').slice(1); if(h&&NT.defs[h]) NT.abrir(h);})();
 </script></body></html>

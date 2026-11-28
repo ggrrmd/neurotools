@@ -859,6 +859,7 @@ var TUSS = [
 
   // ---------- dados do médico ----------
   function medico() { return Object.assign({ medicoNome: '', medicoNomeCurto: '', crm: '', rqe: '', endereco: '', cidade: '', uf: '', telefone: '', especialidade: 'Neurologia' }, ler('lme_cfg', {}) || {}); }
+  function subtitulos(md) { return [md.subtitulo1, md.subtitulo2].map(function (t) { return String(t || '').trim(); }).filter(Boolean); }
   function rotulo(r, v) { v = String(v || '').trim(); if (!v) return ''; return new RegExp('^' + r + '\\b', 'i').test(v) ? v : r + ': ' + v; }
 
   // ---------- Word (.docx) feito à mão: XML do Office Open num zip sem compressão ----------
@@ -902,6 +903,7 @@ var TUSS = [
     var linha2 = [md.especialidade, rotulo('CRM', md.crm), rotulo('RQE', md.rqe)].filter(Boolean).join(' | ');
     var b = '';
     if (nomeMed) b += par(run(nomeMed, { b: true, sz: 28 }), { al: 'center', depois: 20 });
+    subtitulos(md).forEach(function (t) { b += par(run(t, { sz: 20, cor: '333333' }), { al: 'center', depois: 10 }); });
     if (linha2) b += par(run(linha2, { sz: 19, cor: '444444' }), { al: 'center', depois: 0 });
     b += par('', { borda: true, depois: 240 });
     b += par(run('SOLICITAÇÃO DE EXAMES', { b: true, sz: 24 }), { al: 'center', depois: 280 });
@@ -1023,6 +1025,8 @@ var TUSS = [
     novaPagina();
     // cabeçalho
     if (nomeMed) { y -= 14; centro(nomeMed, 'HB', 14); y -= 4; }
+    subtitulos(md).forEach(function (t) { quebrar(t, 'H', 10, LARG).forEach(function (l) { y -= 12; centro(l, 'H', 10, '0.2 0.2 0.2'); }); });
+    if (subtitulos(md).length) y -= 2;
     if (linha2) { y -= 11; centro(linha2, 'H', 9.5, '0.27 0.27 0.27'); }
     y -= 8; traco(ML, y, PW - MR, y); y -= 12;
     y -= 12; centro('SOLICITAÇÃO DE EXAMES', 'HB', 12); y -= 14;

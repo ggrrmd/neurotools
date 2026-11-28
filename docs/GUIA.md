@@ -25,6 +25,19 @@ Este guia serve para quem for alterar o site (inclusive uma nova conversa com o 
 - **Dados do médico** vêm de `localStorage.lme_cfg` (tela "Dados do médico" do LME); nas ferramentas React, pelo objeto `window.NTMED`. Nunca escreva dados pessoais no código.
 - **Dados de pacientes** ficam só no navegador (IndexedDB `neurotools`, objeto `ntLocal` no `index.html`). Nada de paciente vai para servidor.
 
+## Relatórios e Impressos
+
+- A seção `relatorios` (rótulo "Relatórios e Impressos") separa os itens em dois blocos; os impressos estão no objeto `IMPRESSOS` do `index.html`.
+- Impressos (`impcef`, `imppa`, `impflut`, `impfolha`) ficam no bloco "Impressos" do `escalas.html`: cada um monta um HTML de página A4 e abre a impressão do navegador (o médico escolhe a impressora ou "Salvar como PDF"). Os diários seguem os modelos aprovados pelo Dr. Guilherme; a folha com cabeçalho repete cabeçalho e rodapé em todas as páginas (`thead` da tabela e rodapé fixo) e usa o carimbo de `nt.carimbo`.
+
+## Subtítulos do médico
+
+- `subtitulo1` e `subtitulo2` em `lme_cfg` (tela Dados do médico do LME). Saem no cabeçalho do receituário simples (`genReceita` com `simples`), do pedido de exames (LME, Word e PDF), do relatório de foslevodopa (`NTMED.subtitulos`) e da folha com cabeçalho. Nunca na receita de controle especial.
+
+## Receita avulsa: controlados e não controlados
+
+- `ctrlConhecido` (lme.html) reconhece o remédio pela lista CMED_CTRL (escolhido no autocompletar ou com nome de substância ou marca da lista, via `CMED_NOMES`). Os demais têm a caixa `inclCtrl`. Na geração, controlados e marcados vão para a receita de controle especial; se algum ficar fora (ou se o médico marcar), sai um receituário simples de uma folha com todos.
+
 ## Dúvidas mais comuns
 
 - Perguntas e respostas na lista `DUVIDAS` do `index.html` (grupos com pares pergunta e resposta; a resposta aceita HTML, com `data-ir` para links internos e `data-contato` para abrir o Fale conosco). A página é a vista `duvidas`.

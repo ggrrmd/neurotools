@@ -2,6 +2,14 @@
 
 Numeração: **1.x** para entregas com novidades (novas escalas, critérios, relatórios ou seções); **1.x.y** para correções pequenas; **2.0** reservado para mudança grande de estrutura.
 
+## 1.3.4 (28 de novembro de 2026)
+
+- Dados do médico: dois campos opcionais, **Subtítulo 1** e **Subtítulo 2**, que saem abaixo do nome no cabeçalho dos impressos (receituário simples, pedido de exames em Word e PDF, pedido de exames do LME, relatório de foslevodopa e folha com cabeçalho). Em branco, não aparecem. Não entram na receita de controle especial.
+- Receituários, prescrição rápida e receita avulsa: vários medicamentos na mesma prescrição, controlados ou não. O que está na lista de controlados entra sozinho na receita de controle especial; os demais têm uma caixa para incluí-los também nela. Quando algum remédio fica fora, sai um **receituário simples** adicional (uma folha, duas vias) com todos os medicamentos, como referência para o paciente. Com tudo controlado, o receituário simples é opcional. CPF só é exigido quando há receita de controle especial.
+- Escalas e instrumentos, Vascular, subgrupo novo Neuroimagem: tabelas de conferência **Evolução do sangue na RM (T1, T2, FLAIR, SWI)** e **Higroma x hematoma subdural crônico na RM**.
+- A seção Relatórios passa a se chamar **Relatórios e Impressos**, com quatro impressos novos: **diário de cefaleia** (30 dias, duas folhas), **diário de pressão arterial** (7 dias), **diário de flutuações motoras** na doença de Parkinson (5 dias) e **folha com cabeçalho e rodapé** (texto livre opcional e carimbo opcional).
+- Relatório de toxina botulínica: frasco de **Botox 50 U** acrescentado (além de 100 U e 200 U).
+
 ## 1.3.3 (23 de novembro de 2026)
 
 - Relatório de terapia antiamiloide (Cognição > Terapia antiamiloide): nome comercial do donanemab corrigido de "Kinsula" para **Kisunla**, no texto do relatório em Word e no cronograma de ressonâncias.

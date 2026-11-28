@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Escalas, critérios diagnósticos, receituários, relatórios e CID-10 para o neurologista. Código aberto, dados de pacientes só no seu navegador.">
+<meta name="description" content="Escalas, critérios diagnósticos, receituários, relatórios, impressos e CID-10 para o neurologista. Código aberto, dados de pacientes só no seu navegador.">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -574,7 +574,7 @@ dialog .campo input{background:var(--paper)}
 <script>
 (function () {
   'use strict';
-  var NT_VERSAO = '1.3.3';
+  var NT_VERSAO = '1.3.4';
   var RODAPE = '<b>Neurotools ' + NT_VERSAO + ' é um projeto de código aberto, sob licença MIT.</b> Cabe ao julgamento médico conferir a acurácia das informações obtidas e decidir criteriosamente o que fazer com elas. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade e termos de uso</a>.';
   document.getElementById('rodape').innerHTML = RODAPE;
 
@@ -884,6 +884,10 @@ dialog .campo input{background:var(--paper)}
     ['relpcd', 'Pessoa com deficiência (Lei 8.989)', null, 'pcd pessoa com deficiencia isencao ipi carro veiculo'],
     ['reltox', 'Toxina botulínica (convênio)', null, 'toxina botulinica botox dysport xeomin convenio ans distonia espasticidade'],
     ['relatest', 'Atestado médico', null, 'atestado afastamento comparecimento'],
+    ['impcef', 'Diário de cefaleia (30 dias)', null, 'diario cefaleia dor de cabeca impresso folha paciente 30 dias'],
+    ['imppa', 'Diário de pressão arterial', null, 'diario pressao arterial pa mrpa impresso folha paciente'],
+    ['impflut', 'Diário de flutuações motoras', null, 'diario flutuacoes motoras parkinson off discinesia levodopa impresso folha paciente'],
+    ['impfolha', 'Folha com cabeçalho e rodapé', null, 'folha timbrada papel timbrado cabecalho rodape texto livre carimbo impresso'],
     ['nihss', 'NIHSS', 'Vascular', 'nihss avc'],
     ['hints', 'HINTS', 'Vascular', 'hints vertigem vestibular'],
     ['ascod', 'ASCOD', 'Vascular', 'ascod fenotipo avc'],
@@ -891,12 +895,14 @@ dialog .campo input{background:var(--paper)}
     ['sich', 'sICH score', 'Vascular', 'sich hemorragia intracerebral'],
     ['phases', 'PHASES (aneurisma)', 'Vascular', 'phases aneurisma ruptura'],
     ['hunthess', 'Hunt-Hess', 'Vascular', 'hunt hess hsa'],
-    ['fisher', 'Fisher e Fisher modificada', 'Vascular', 'fisher hsa tomografia']
+    ['fisher', 'Fisher e Fisher modificada', 'Vascular', 'fisher hsa tomografia'],
+    ['rmsangue', 'Evolução do sangue na RM', 'Vascular', 'ressonancia rm sangue hemorragia hematoma idade fase t1 t2 flair swi hemossiderina metahemoglobina'],
+    ['higroma', 'Higroma x hematoma subdural crônico na RM', 'Vascular', 'higroma hematoma subdural cronico colecao rm flair swi veia cortical']
   ];
 
   // onde cada item mora no site
   var SECAO = { 'exames-livre': 'exames', 'exames-rapido': 'exames', 'exames-detalhado': 'exames', 'exames-modelos': 'exames', 'lme-documentos': 'receituarios', 'lme-receita': 'receituarios', 'lme-rapida': 'receituarios', 'lme-pacientes': 'receituarios', 'lme-medico': 'conta',
-    'parkinson-relatorio': 'relatorios', relcgrp: 'relatorios', 'cognitivo-relaa': 'relatorios', relir: 'relatorios', relint: 'relatorios', relpcd: 'relatorios', reltox: 'relatorios', relatest: 'relatorios',
+    'parkinson-relatorio': 'relatorios', relcgrp: 'relatorios', 'cognitivo-relaa': 'relatorios', relir: 'relatorios', relint: 'relatorios', relpcd: 'relatorios', reltox: 'relatorios', relatest: 'relatorios', impcef: 'relatorios', imppa: 'relatorios', impflut: 'relatorios', impfolha: 'relatorios',
     niaaa: 'criterios', lewy: 'criterios', dftvc: 'criterios', app: 'criterios', mdspd: 'criterios', pspcrit: 'criterios', amscrit: 'criterios', farmaco: 'criterios', elacrit: 'criterios', ichd3: 'criterios',
     migaura: 'criterios', ctt: 'criterios', salvas: 'criterios', ntrig: 'criterios', hii: 'criterios', cpdi: 'criterios', edm: 'criterios', tag: 'criterios', delirium: 'criterios',
     iwg: 'criterios', mcilb: 'criterios', acp: 'criterios', dvasc: 'criterios', ddp: 'criterios', dcj: 'criterios', hpn: 'criterios', ukbb: 'criterios', dcb: 'criterios', te: 'criterios', spi: 'criterios', leipzig: 'criterios', dmf: 'criterios', tique: 'criterios',
@@ -932,20 +938,25 @@ dialog .campo input{background:var(--paper)}
     relpcd: 'Isenção na compra de veículo, com a condição para dirigir.',
     reltox: 'Rol da ANS, com esquema por músculo e cálculo de ampolas.',
     relatest: 'Afastamento ou comparecimento; CID só com autorização do paciente.',
+    impcef: 'Duas folhas A4 para o paciente: dor, intensidade, duração, medicação e alívio.',
+    imppa: 'Uma folha A4 para o paciente: pressão e pulso de manhã, tarde e noite.',
+    impflut: 'Uma folha A4 para o paciente: horários da levodopa, OFF e discinesia.',
+    impfolha: 'Folha timbrada com seus dados; texto livre e carimbo opcionais.',
     'exames-livre': 'Escreva os exames como quer que saiam no pedido; nada é alterado.',
     'exames-rapido': 'Escreva os exames do seu jeito; saem com o código e o termo oficial da TUSS.',
     'exames-detalhado': 'Escolha os exames um a um por categoria e subcategoria da TUSS, ou busque pelo nome.',
     'exames-modelos': 'Pedidos que você salvou para usar de novo, como rotinas por doença.'
   };
   var REL_PREVISTOS = [];
+  var IMPRESSOS = { impcef: 1, imppa: 1, impflut: 1, impfolha: 1 };
   var SUBG = { mgadl: 'Miastenia', qmg: 'Miastenia', mgfa: 'Miastenia', alsfrs: 'ELA', egris: 'Guillain-Barré', facedrops: 'Nervos cranianos',
     psprs: 'Parkinsonismos atípicos', umsars: 'Parkinsonismos atípicos', tetras: 'Tremor, distonia e outros', twstrs: 'Tremor, distonia e outros', bfm: 'Tremor, distonia e outros', sara: 'Tremor, distonia e outros', irls: 'Tremor, distonia e outros', aims: 'Tremor, distonia e outros', antipsic: 'Fármacos e parkinsonismo',
     ledd: 'Parkinson', c521: 'Parkinson', hyse: 'Parkinson', 'parkinson-iii': 'Parkinson', 'parkinson-iv': 'Parkinson', 'parkinson-foslevodopa': 'Parkinson',
     respcgrp: 'Anti-CGRP e toxina', preempt: 'Anti-CGRP e toxina', diariocef: 'Diário', midas: 'Incapacidade e resposta', hit6: 'Incapacidade e resposta', mtoq: 'Incapacidade e resposta',
     'cognitivo-zescores': 'Testes e escalas', 'cognitivo-meem': 'Testes e escalas', 'cognitivo-conv': 'Testes e escalas', 'cognitivo-cdr': 'Testes e escalas', 'cognitivo-fast': 'Testes e escalas', 'cognitivo-pfeffer': 'Testes e escalas', 'cognitivo-madrs': 'Testes e escalas', katz: 'Testes e escalas', iqcode: 'Testes e escalas', mace: 'Testes e escalas', npiq: 'Testes e escalas',
     'cognitivo-antiamiloide': 'Terapia antiamiloide', aria: 'Terapia antiamiloide',
-    nihss: 'AVC isquêmico', hints: 'AVC isquêmico', ascod: 'AVC isquêmico', rope: 'AVC isquêmico', sich: 'Hemorragia intracerebral', phases: 'Aneurisma e HSA', hunthess: 'Aneurisma e HSA', fisher: 'Aneurisma e HSA' };
-  var ORDEM_SUB = { 'Cognição': ['Testes e escalas', 'Terapia antiamiloide'], 'Movimento': ['Parkinson', 'Parkinsonismos atípicos', 'Tremor, distonia e outros', 'Fármacos e parkinsonismo'], 'Neuromuscular': ['Miastenia', 'ELA', 'Guillain-Barré', 'Nervos cranianos'], 'Cefaleia': ['Diário', 'Incapacidade e resposta', 'Anti-CGRP e toxina'], 'Vascular': ['AVC isquêmico', 'Hemorragia intracerebral', 'Aneurisma e HSA'] };
+    nihss: 'AVC isquêmico', hints: 'AVC isquêmico', ascod: 'AVC isquêmico', rope: 'AVC isquêmico', sich: 'Hemorragia intracerebral', phases: 'Aneurisma e HSA', hunthess: 'Aneurisma e HSA', fisher: 'Aneurisma e HSA', rmsangue: 'Neuroimagem', higroma: 'Neuroimagem' };
+  var ORDEM_SUB = { 'Cognição': ['Testes e escalas', 'Terapia antiamiloide'], 'Movimento': ['Parkinson', 'Parkinsonismos atípicos', 'Tremor, distonia e outros', 'Fármacos e parkinsonismo'], 'Neuromuscular': ['Miastenia', 'ELA', 'Guillain-Barré', 'Nervos cranianos'], 'Cefaleia': ['Diário', 'Incapacidade e resposta', 'Anti-CGRP e toxina'], 'Vascular': ['AVC isquêmico', 'Hemorragia intracerebral', 'Aneurisma e HSA', 'Neuroimagem'] };
 
   var CAT = [], porId = {};
   ANTIGAS.forEach(function (a) { CAT.push({ id: a[0], nome: a[1], area: a[2], tool: a[3], sub: a[4], alvo: a[5], alias: a[6], acao: !!a[7] }); });
@@ -956,13 +967,13 @@ dialog .campo input{background:var(--paper)}
     { id: 'receituarios', nome: 'Receituários', ic: 'i-receita', ds: 'Controle especial, prescrição rápida e LME.' },
     { id: 'escalas', nome: 'Escalas e instrumentos', ic: 'i-regua', ds: 'Testes, escalas e calculadoras por área.' },
     { id: 'criterios', nome: 'Critérios diagnósticos', ic: 'i-check', ds: 'Critérios em uso para as principais doenças de cada área.' },
-    { id: 'relatorios', nome: 'Relatórios', ic: 'i-doc', ds: 'Modelos para convênio, perícia e atestados.' },
+    { id: 'relatorios', nome: 'Relatórios e Impressos', ic: 'i-doc', ds: 'Modelos para convênio, perícia e atestados; diários para o paciente e folha com cabeçalho.' },
     { id: 'exames', nome: 'Pedido de exames', ic: 'i-tubo', ds: 'Pedido livre ou com códigos TUSS, modelos salvos e Word ou PDF, com ou sem carimbo.' },
     { id: 'cid', nome: 'CID-10', ic: 'i-cid', ds: 'Busca de códigos por palavra ou código.' },
     { id: 'prontuario', nome: 'Miniprontuário', ic: 'i-pasta', ds: 'Histórico por CPF: receitas, escalas e critérios.' }
   ];
   var secaoPorId = {}; SECOES.forEach(function (s) { secaoPorId[s.id] = s; });
-  var ROTULO_SECAO = { receituarios: 'Receituários', escalas: 'Escalas', criterios: 'Critérios', relatorios: 'Relatórios', exames: 'Pedido de exames', conta: 'Conta' };
+  var ROTULO_SECAO = { receituarios: 'Receituários', escalas: 'Escalas', criterios: 'Critérios', relatorios: 'Relatórios e Impressos', exames: 'Pedido de exames', conta: 'Conta' };
   function itens(secao, area) { return CAT.filter(function (c) { return c.secao === secao && (!area || c.area === area); }); }
   function ordenada(area) {
     var l = itens('escalas', area), os = ORDEM_SUB[area];
@@ -1284,8 +1295,10 @@ dialog .campo input{background:var(--paper)}
       pCorpo.innerHTML = h + '</div>';
     },
     relatorios: function () {
-      cabecalho('Relatórios', 'i-doc', 'Modelos de relatório preenchidos a partir dos dados da consulta.', [['Início', 'inicio'], ['Relatórios', 'relatorios']]);
-      var h = '<div class="sub-sec">Disponíveis</div><div class="tiles largos">' + itens('relatorios').map(function (c) { return tile(c, true); }).join('') + '</div>';
+      cabecalho('Relatórios e Impressos', 'i-doc', 'Modelos de relatório preenchidos a partir dos dados da consulta, diários para o paciente e folha com cabeçalho e rodapé.', [['Início', 'inicio'], ['Relatórios e Impressos', 'relatorios']]);
+      var todos = itens('relatorios'), rel = todos.filter(function (c) { return !IMPRESSOS[c.id]; }), imp = todos.filter(function (c) { return IMPRESSOS[c.id]; });
+      var h = '<div class="sub-sec">Relatórios</div><div class="tiles largos">' + rel.map(function (c) { return tile(c, true); }).join('') + '</div>';
+      if (imp.length) h += '<div class="sub-sec">Impressos</div><div class="tiles largos">' + imp.map(function (c) { return tile(c, true); }).join('') + '</div>';
       if (REL_PREVISTOS.length) h += '<div class="sub-sec">Em preparação</div><div class="tiles largos">' + REL_PREVISTOS.map(function (r) { return tileBreve(r[0], r[1]); }).join('') + '</div>';
       pCorpo.innerHTML = h;
     },
