@@ -30,6 +30,10 @@ Este guia serve para quem for alterar o site (inclusive uma nova conversa com o 
 - A seção `relatorios` (rótulo "Relatórios e Impressos") separa os itens em dois blocos; os impressos estão no objeto `IMPRESSOS` do `index.html`.
 - Impressos (`impcef`, `imppa`, `impflut`, `impfolha`) ficam no bloco "Impressos" do `escalas.html`: cada um monta um HTML de página A4 e abre a impressão do navegador (o médico escolhe a impressora ou "Salvar como PDF"). Os diários seguem os modelos aprovados pelo Dr. Guilherme; a folha com cabeçalho repete cabeçalho e rodapé em todas as páginas (`thead` da tabela e rodapé fixo) e usa o carimbo de `nt.carimbo`.
 
+## Receituário simples
+
+- `genReceitaSimples` (lme.html): A4 inteira, via única, chamado por `genReceita` quando `s.simples`. Com `s.carimbo` (receita avulsa, caixa `rCarimbo`, preferência em `nt.recCarimbo`), a foto de `nt.carimbo` entra no lugar da linha de assinatura. No LME o receituário simples sai sem carimbo.
+
 ## Subtítulos do médico
 
 - `subtitulo1` e `subtitulo2` em `lme_cfg` (tela Dados do médico do LME). Saem no cabeçalho do receituário simples (`genReceita` com `simples`), do pedido de exames (LME, Word e PDF), do relatório de foslevodopa (`NTMED.subtitulos`) e da folha com cabeçalho. Nunca na receita de controle especial.

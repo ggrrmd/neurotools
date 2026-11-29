@@ -2,6 +2,11 @@
 
 Numeração: **1.x** para entregas com novidades (novas escalas, critérios, relatórios ou seções); **1.x.y** para correções pequenas; **2.0** reservado para mudança grande de estrutura.
 
+## 1.3.6 (29 de novembro de 2026)
+
+- Receituário simples em nova apresentação: folha A4 inteira com uma via só (antes eram duas vias na mesma folha). Cabeçalho com nome, subtítulos e registro; paciente; medicamentos com quantidade por extenso e posologia; data e assinatura; rodapé com endereço e contato. Prescrições longas continuam numa folha seguinte ("continuação"). Vale para a receita avulsa, a prescrição rápida e o receituário simples do LME.
+- Receita avulsa e prescrição rápida: opção de receituário simples **com carimbo**, no lugar da linha de assinatura (a escolha fica guardada no navegador; se não houver foto do carimbo, a tela permite enviá-la). A receita de controle especial e o LME não mudam.
+
 ## 1.3.5 (28 de novembro de 2026)
 
 - Folha com cabeçalho e rodapé: o nome do médico saía duplicado no alto da folha, porque o navegador imprimia o próprio cabeçalho (data, título e número da página). A página agora é impressa sem margem do navegador, com os espaços definidos pela própria folha. O mesmo ajuste foi feito na folha do diário de cefaleia mensal (Escalas > Cefaleia).

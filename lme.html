@@ -394,7 +394,7 @@ dialog.wide { max-width: 860px; }
           <label class="f s4">Via<select id="rVia"><option>Uso oral</option><option>Uso sublingual</option><option>Uso transdérmico</option><option>Uso intramuscular</option><option>Uso tópico</option></select></label>
           <div class="s8" style="align-self:end;padding-bottom:.55rem"><label class="check"><input type="checkbox" id="rContinuo" checked> Uso contínuo</label></div>
         </div>
-        <label class="f" style="margin-top:.4rem">Texto livre na receita (opcional, sai abaixo dos medicamentos)<textarea id="rObs" rows="2" placeholder="Ex.: Retorno em 2 meses. Não suspender sem orientação médica."></textarea></label>
+        <label class="f" style="margin-top:.4rem">Texto livre na receita (opcional, sai abaixo dos medicamentos)<textarea id="rObs" rows="2" placeholder="Ex.: Não suspender sem orientação médica."></textarea></label>
       </section>
       <section class="card">
         <h2>Receitas</h2>
@@ -405,6 +405,10 @@ dialog.wide { max-width: 860px; }
         <p class="hint" id="rDatas"></p>
         <label class="check" style="margin-top:.4rem"><input type="checkbox" id="rSimples"> Receituário simples com todos os medicamentos (referência para o paciente)</label>
         <p class="hint" id="rSimplesHint" style="margin:.2rem 0 0"></p>
+        <div id="rCarWrap" style="margin-top:.6rem">
+          <label class="check"><input type="checkbox" id="rCarimbo"> Receituário simples com carimbo (no lugar da linha de assinatura)</label>
+          <div id="rCarInfo" class="hint" style="margin:.25rem 0 0"></div>
+        </div>
       </section>
     </main>
     <aside class="panel">
@@ -1239,10 +1243,89 @@ window.DATA = { DEFAULT_CFG, DOENCAS, CATALOGO, HORARIOS, EXAMES, EXAMES_POR_FAR
     return pdf;
   }
 
+  // ---------- Receituário simples: uma via por folha A4 inteira ----------
+  // cabeçalho com nome, subtítulos e registro; paciente; prescrição; data e assinatura; rodapé com endereço e contato
+  async function genReceitaSimples(s) {
+    const pdf = await PDFDocument.create();
+    const f = await pdf.embedFont(StandardFonts.Helvetica), fb = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const cfg = s.cfg; const nRec = Math.max(1, Number(s.nReceitas) || 1);
+    const ML = 56.7, W = A4[0] - 2 * ML, TOPO = A4[1] - 50, BASE_ASS = 150, RODAPE = 46;
+    let page = null, y = 0;
+    const T = (t, x, yy, size, font, color) => page.drawText(san(t), { x, y: yy, size, font: font || f, color: color || INK });
+    const C = (t, yy, size, font, color) => { const tw = (font || f).widthOfTextAtSize(san(t), size); T(t, ML + (W - tw) / 2, yy, size, font, color); };
+    const Ln = (x1, y1, x2, y2, c, th, dash) => page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: th || 0.5, color: c || LINE, dashArray: dash });
+    const wrap = (t, font, size, width) => { const out = []; let cur = ""; for (const w of san(t).split(/\s+/)) { const c = cur ? cur + " " + w : w; if (font.widthOfTextAtSize(c, size) <= width) cur = c; else { if (cur) out.push(cur); cur = w; } } if (cur) out.push(cur); return out; };
+    const rodape = [cfg.endereco ? `${cfg.endereco}${cfg.cidade ? ", " + cfg.cidade : ""}${cfg.uf ? " - " + cfg.uf : ""}` : "", cfg.telefone ? "Tel. " + cfg.telefone : "", cfg.email || ""].filter(Boolean).join("  |  ");
+
+    const novaFolha = (k, cont) => {
+      page = pdf.addPage(A4); y = TOPO;
+      C(cfg.medicoNomeCurto, y, 15, fb); y -= 15;
+      subtitulos(cfg).forEach(t => { wrap(t, f, 9.5, W).forEach(l => { C(l, y, 9.5, f, INK); y -= 12; }); });
+      const reg = regMedico(cfg); if (reg) { C(reg, y, 9, f, GREY); y -= 12; }
+      y -= 2; Ln(ML, y, ML + W, y, GREY, 0.8); y -= 30;
+      C(cont ? "RECEITUÁRIO (continuação)" : "RECEITUÁRIO", y, 13, fb); y -= 30;
+      T("Paciente:", ML, y, 11, fb);
+      const lp = fb.widthOfTextAtSize("Paciente: ", 11);
+      T(s.paciente.nome, ML + lp, y, 11);
+      y -= 30;
+      // rodapé
+      if (rodape) { Ln(ML, RODAPE + 12, ML + W, RODAPE + 12, LINE, 0.5); wrap(rodape, f, 8, W).slice(0, 2).forEach((l, i) => C(l, RODAPE - i * 10, 8, f, GREY)); }
+    };
+    let imgCar = null, wCar = 0, hCar = 0;
+    if (s.carimbo && s.carimbo.src) {
+      try {
+        imgCar = /^data:image\/png/.test(s.carimbo.src) ? await pdf.embedPng(s.carimbo.src) : await pdf.embedJpg(s.carimbo.src);
+        const cm = 28.3465; let lc = 5.2, ac = lc * imgCar.height / imgCar.width; if (ac > 3.4) { ac = 3.4; lc = ac * imgCar.width / imgCar.height; }
+        wCar = lc * cm; hCar = ac * cm;
+      } catch (e) { imgCar = null; }
+    }
+    const fechar = (k) => {
+      const sigY = BASE_ASS;
+      T("Data:", ML, sigY + 2, 10, fb); T(somaMeses(s.data, k - 1), ML + fb.widthOfTextAtSize("Data: ", 10), sigY + 2, 10);
+      const aW = 230, aX = ML + W - aW;
+      if (imgCar) { page.drawImage(imgCar, { x: aX + (aW - wCar) / 2, y: sigY - 30, width: wCar, height: hCar }); return; }
+      Ln(aX, sigY, ML + W, sigY, INK, 0.7);
+      const nm = cfg.medicoNomeCurto || ""; T(nm, aX + (aW - fb.widthOfTextAtSize(san(nm), 9.5)) / 2, sigY - 13, 9.5, fb);
+      const id = [cfg.crm, cfg.rqe].filter(Boolean).join("  |  "); if (id) T(id, aX + (aW - f.widthOfTextAtSize(san(id), 8.5)) / 2, sigY - 25, 8.5, f, GREY);
+    };
+    const todos = s.meds || [];
+    for (let k = 1; k <= nRec; k++) {
+      const lista = todos.filter(m => (k - 1) % Math.max(1, Number(m.cada) || 1) === 0);
+      if (!lista.length) continue;
+      novaFolha(k, false);
+      const vias = [...new Set(lista.map(m => m.via || (m.forma === "ad" ? "transdérmico" : m.forma === "amp" ? "intramuscular" : "oral")))];
+      T(s.cabecalhoUso || ("Uso " + vias.join(" / ") + ". Uso contínuo."), ML, y, 10.5, fb); y -= 24;
+      const limite = BASE_ASS + 50;
+      lista.forEach((m, i) => {
+        const nomeLinha = `${i + 1}) ${m.nome}${m.apres ? " " + m.apres : ""}`;
+        const qn = Number(m.qtdMes) || 0;
+        const un = m.unidS ? (qn === 1 ? m.unidS : m.unidP) : unidade(m, qn);
+        const qtd = qn > 0 ? san(`${qn} (${extenso(qn)}) ${un || ""}`.trim()) : "";
+        const pos = wrap(m.posologia, f, 10.5, W - 18);
+        const alt = 15 + pos.length * 13.5 + 12;
+        if (y - alt < limite) { fechar(k); novaFolha(k, true); }
+        const nl = wrap(nomeLinha, fb, 11, W - (qtd ? f.widthOfTextAtSize(qtd, 10.5) + 24 : 0))[0];
+        T(nl, ML, y, 11, fb);
+        if (qtd) {
+          const qw = f.widthOfTextAtSize(qtd, 10.5); T(qtd, ML + W - qw, y, 10.5);
+          const nw = fb.widthOfTextAtSize(san(nl), 11);
+          if (ML + nw + 10 < ML + W - qw - 6) Ln(ML + nw + 5, y + 2, ML + W - qw - 5, y + 2, LINE, 0.6, [1, 2.5]);
+        }
+        y -= 15;
+        pos.forEach(l => { T(l, ML + 18, y, 10.5); y -= 13.5; });
+        y -= 12;
+      });
+      if (s.obs) { y -= 6; s.obs.split(/\n+/).forEach(par => wrap(par, f, 10, W).forEach(l => { if (y - 12 < limite) { fechar(k); novaFolha(k, true); } T(l, ML, y, 10); y -= 13; })); }
+      fechar(k);
+    }
+    return pdf;
+  }
+
   // ---------- Receita de Controle Especial (modelo Anvisa, RDC 1.000/2025), 2 vias na mesma página ----------
   // Frente: emitente (sem endereço, prescritor pessoa física), paciente (nome + CPF/passaporte), prescrição,
   // data e assinatura, comprador. Verso opcional: produtos dispensados e estabelecimento dispensador.
   async function genReceita(s) {
+    if (s.simples) return genReceitaSimples(s);
     const pdf = await PDFDocument.create();
     const f = await pdf.embedFont(StandardFonts.Helvetica), fb = await pdf.embedFont(StandardFonts.HelveticaBold);
     let page = null; const cfg = s.cfg; const nRec = Math.max(1, Number(s.nReceitas) || 1);
@@ -1806,8 +1889,8 @@ $("exameNovo").addEventListener("keydown", e => { if (e.key === "Enter") $("exam
 const ehCtrl = (m) => m.ctrl !== false && !m.notifA;
 function rotuloReceitas() {
   const c = st.meds.some(ehCtrl), sp = st.meds.some(m => m.ctrl === false);
-  if (sp && !c) return "Receitas simples (uma por mês, 2 vias)";
-  if (sp && c) return "Receitas de controle especial e simples (uma por mês, 2 vias)";
+  if (sp && !c) return "Receitas simples (uma por mês, via única)";
+  if (sp && c) return "Receitas de controle especial (2 vias) e simples (via única), uma por mês";
   return "Receitas de controle especial (uma por mês, 2 vias)";
 }
 function montarDocs() {
@@ -2276,6 +2359,7 @@ function rPendencias() {
   if (!rMeds.length || rMeds.some(m => !m.nome.trim())) f.push("Nome de cada remédio");
   if (rMeds.some(m => !m.posologia.trim())) f.push("Posologia de cada remédio");
   if (!$("rData").value) f.push("Data da 1ª receita");
+  if ($("rCarimbo").checked && !lerCarimbo()) f.push("Foto do carimbo (ou desmarque o carimbo)");
   return f;
 }
 function rValidar() {
@@ -2310,7 +2394,7 @@ $("rGerar").addEventListener("click", async () => {
     };
     const partes = [];
     if (comCtrl.length) partes.push(await genReceita(s));
-    if ($("rSimples").checked || !comCtrl.length) partes.push(await genReceita(Object.assign({}, s, { meds: rMeds.map(rParaDoc), simples: true, nReceitas: 1 })));
+    if ($("rSimples").checked || !comCtrl.length) partes.push(await genReceita(Object.assign({}, s, { meds: rMeds.map(rParaDoc), simples: true, nReceitas: 1, carimbo: $("rCarimbo").checked ? lerCarimbo() : null })));
     const pdf = partes.length > 1 ? await mesclar(partes) : partes[0];
     s.medsTodos = rMeds.map(rParaDoc);
     const bytes = await pdf.save();
@@ -2323,6 +2407,27 @@ $("rGerar").addEventListener("click", async () => {
     console.error(e); status.className = "status err"; status.textContent = "Não foi possível gerar o PDF: " + (e && e.message ? e.message : e);
   } finally { rValidar(); }
 });
+function lerCarimbo() { try { const c = JSON.parse(localStorage.getItem("nt.carimbo") || "null"); return c && c.src ? c : null; } catch (e) { return null; } }
+function rCarInfo() {
+  const c = lerCarimbo(), box = $("rCarInfo");
+  if (!$("rCarimbo").checked) { box.innerHTML = ""; return; }
+  box.innerHTML = c ? `<img src="${c.src}" alt="Carimbo guardado" style="max-height:60px;max-width:200px;background:#fff;border:1px solid var(--line,#ddd);border-radius:6px;padding:3px;margin-top:.3rem">`
+    : 'Nenhuma foto de carimbo neste navegador. Envie uma imagem (PNG ou JPG, recortada, fundo branco); ela fica só neste navegador e vale também para o Pedido de exames.<br><input type="file" id="rCarFile" accept="image/png,image/jpeg" style="margin-top:.35rem">';
+  const fi = $("rCarFile"); if (fi) fi.addEventListener("change", () => {
+    const f = fi.files && fi.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { const im = new Image(); im.onload = () => {
+      const e = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * e), h = Math.round(im.naturalHeight * e);
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+      try { localStorage.setItem("nt.carimbo", JSON.stringify({ src: cv.toDataURL("image/jpeg", 0.88), w, h, em: new Date().toISOString() })); } catch (x) { box.textContent = "A imagem é grande demais para guardar neste navegador. Tente uma foto menor ou mais recortada."; return; }
+      rCarInfo(); rValidar();
+    }; im.src = rd.result; };
+    rd.readAsDataURL(f);
+  });
+}
+$("rCarimbo").addEventListener("change", () => { try { localStorage.setItem("nt.recCarimbo", $("rCarimbo").checked ? "1" : "0"); } catch (e) {} rCarInfo(); rValidar(); });
+try { $("rCarimbo").checked = localStorage.getItem("nt.recCarimbo") === "1"; } catch (e) {}
+rCarInfo();
 function rParaDoc(m) { return { nome: m.nome.trim(), apres: "", forma: "", qtdMes: Number(m.qtd) || 0, unidS: UNIDS[m.unid][0], unidP: UNIDS[m.unid][1], posologia: m.posologia.trim() }; }
 // "Novo receituário": se houver algo preenchido e a receita ainda não foi gerada, pede um segundo toque para confirmar
 let rNovoConf = 0;
