@@ -112,6 +112,21 @@ table.tb{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
   background:#101B2D;color:#FBFBF8;font-size:13.5px;padding:9px 14px;border-radius:10px;z-index:60}
 #toast[hidden]{display:none}
 @media (max-width:600px){html{zoom:1.12}}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 8px}
+.chips .op{min-height:32px;padding:4px 10px;align-items:center;font-size:13px}
+.classe-med .mini{margin-top:4px}
+.escore-tit{font:700 14px/1.3 var(--sans);color:var(--pine);margin:14px 0 4px;letter-spacing:.01em}
+.escore-tit:first-child{margin-top:6px}
+.lista-nota{margin:4px 0 6px;padding-left:18px;font-size:13.5px;color:var(--ink70);line-height:1.5}
+.lista-nota li{margin-bottom:5px}
+.acoes-linha{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ck.rast > span{flex:1;min-width:0}
+.rast-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rast-cab .grau{font-size:11px;padding:2px 8px}
+.det summary{cursor:pointer;font:700 17px/1.25 var(--serif);margin:0 0 6px}
+.det[open] summary{margin-bottom:10px}
+.grau.g0{background:var(--soft);color:var(--ink45)}
+.ck.apagado{opacity:.6}
 @media print{.acoes{display:none}.res{position:static;box-shadow:none}}
 </style></head>
 <body><div id="app"><div class="vazio">Escolha uma escala no menu.</div></div><div id="toast" role="status" aria-live="polite" hidden></div>
@@ -4388,6 +4403,461 @@ function rotuloReg(r, v) { v = String(v || '').trim(); if (!v) return ''; return
       img.src = rd.result;
     };
     rd.readAsDataURL(f);
+  }
+})();
+
+/* ===================== GERIATRIA ===================== */
+(function () {
+  var NT = window.NT, el = NT.el, fmt = NT.fmt, num = NT.num, I = NT.I;
+  var A = 'Geriatria';
+  function semAc(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function escH(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pacBarra() { try { var d = window.parent.document; return (d.getElementById('pacNome') || {}).value || ''; } catch (e) { return ''; } }
+  function medicoCfg() { try { return JSON.parse(localStorage.getItem('lme_cfg') || 'null') || {}; } catch (e) { return {}; } }
+  function imprimir(html) {
+    var f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(f);
+    var w = f.contentWindow; w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) { NT.avisar('Não foi possível abrir a impressão neste navegador.'); } setTimeout(function () { f.remove(); }, 60000); }, 250);
+  }
+
+  // ---------- Escala Brasileira de Medicamentos com Atividade Anticolinérgica ----------
+  // [escore, classe, lista]; * = disponível no Brasil apenas em associação de dose fixa
+  var ACB = [
+    [3, 'Antidepressivos', 'amitriptilina, clomipramina, desipramina, imipramina, maprotilina, nortriptilina, paroxetina'],
+    [3, 'Antipsicóticos', 'clorpromazina, clozapina, flufenazina, olanzapina, tioridazina, trifluoperazina'],
+    [3, 'Antiparkinsonianos anticolinérgicos', 'biperideno, triexifenidil'],
+    [3, 'Anti-histamínicos de 1ª geração', 'bronfeniramina*, buclizina, carbinoxamina, ciproeptadina, clemastina, clorfeniramina, dexbronfeniramina*, dexclorfeniramina, difenidramina, dimenidrinato, doxilamina*, hidroxizina, meclizina, prometazina, triprolidina'],
+    [3, 'Antiespasmódicos e derivados da beladona', 'alcaloides totais da beladona*, atropina, butilescopolamina, hiosciamina*, homatropina'],
+    [3, 'Antimuscarínicos urinários', 'darifenacina, oxibutinina, solifenacina, tolterodina'],
+    [3, 'Relaxantes musculares', 'carisoprodol*, ciclobenzaprina, orfenadrina*, tizanidina'],
+    [3, 'Broncodilatadores inalatórios', 'ipratrópio, tiotrópio'],
+    [2, 'Antiparkinsoniano', 'amantadina'],
+    [2, 'Antiepilépticos', 'carbamazepina, oxcarbazepina'],
+    [2, 'Antipsicóticos', 'levomepromazina, pimozida, quetiapina'],
+    [2, 'Relaxantes musculares', 'baclofeno, clorzoxazona*'],
+    [2, 'Opioides', 'metadona, petidina'],
+    [2, 'Anti-histamínico e descongestionante', 'cetirizina, pseudoefedrina*'],
+    [2, 'Antiulceroso', 'cimetidina'],
+    [1, 'Benzodiazepínicos', 'alprazolam, clonazepam, clordiazepóxido*, diazepam, lorazepam, midazolam'],
+    [1, 'Antiepilépticos', 'ácido valproico, fenobarbital'],
+    [1, 'Antidepressivos', 'bupropiona, citalopram, escitalopram, fluoxetina, fluvoxamina, mirtazapina, sertralina, trazodona, venlafaxina'],
+    [1, 'Antipsicóticos e estabilizador do humor', 'haloperidol, risperidona, carbonato de lítio'],
+    [1, 'Antiparkinsonianos dopaminérgicos', 'bromocriptina, entacapona, levodopa + carbidopa, pramipexol, selegilina'],
+    [1, 'Opioides', 'codeína, fentanil, morfina, oxicodona, tramadol'],
+    [1, 'Cardiovasculares', 'atenolol, captopril, clortalidona, digoxina, diltiazem, dipiridamol, furosemida, hidralazina, isossorbida, metoprolol, nifedipino, triantereno*, varfarina'],
+    [1, 'Gastrointestinais', 'domperidona, famotidina, loperamida, metoclopramida, ranitidina'],
+    [1, 'Anti-histamínicos de 2ª geração', 'desloratadina, fexofenadina, levocetirizina, loratadina'],
+    [1, 'Corticosteroides', 'dexametasona, hidrocortisona, metilprednisolona, prednisolona, prednisona, triancinolona'],
+    [1, 'Imunossupressores e outros', 'azatioprina, ciclosporina, colchicina, teofilina'],
+    [1, 'Antimicrobianos', 'ampicilina, cefoxitina, gentamicina, piperacilina*, vancomicina']
+  ];
+  // nomes extras reconhecidos ao colar a lista (genérico alternativo ou marca comum)
+  var ACB_EXTRA = {
+    'alcaloides totais da beladona': ['beladona', 'belladonna'], 'butilescopolamina': ['escopolamina', 'hioscina', 'buscopan'], 'carbonato de lítio': ['litio'],
+    'levodopa + carbidopa': ['levodopa', 'carbidopa', 'sinemet', 'prolopa'], 'ácido valproico': ['valproato', 'divalproato', 'depakote', 'depakene'],
+    'amitriptilina': ['tryptanol', 'amytril'], 'clomipramina': ['anafranil'], 'imipramina': ['tofranil'], 'maprotilina': ['ludiomil'], 'nortriptilina': ['pamelor'],
+    'paroxetina': ['aropax', 'pondera'], 'clorpromazina': ['amplictil'], 'clozapina': ['leponex'], 'olanzapina': ['zyprexa'], 'biperideno': ['akineton'], 'triexifenidil': ['artane'],
+    'ciproeptadina': ['periatin', 'cobavital'], 'dexclorfeniramina': ['polaramine'], 'difenidramina': ['benadryl'], 'dimenidrinato': ['dramin'], 'hidroxizina': ['hixizine'],
+    'prometazina': ['fenergan'], 'oxibutinina': ['retemic'], 'tolterodina': ['detrusitol'], 'solifenacina': ['vesicare'], 'ciclobenzaprina': ['miosan'],
+    'orfenadrina': ['dorflex'], 'carisoprodol': ['mioflex', 'tandrilax', 'torsilax'], 'tizanidina': ['sirdalud'], 'ipratrópio': ['atrovent'], 'tiotrópio': ['spiriva'],
+    'amantadina': ['mantidan'], 'carbamazepina': ['tegretol'], 'oxcarbazepina': ['trileptal'], 'levomepromazina': ['neozine'], 'pimozida': ['orap'], 'quetiapina': ['seroquel'],
+    'baclofeno': ['lioresal'], 'cetirizina': ['zyrtec'], 'clonazepam': ['rivotril'], 'alprazolam': ['frontal'], 'diazepam': ['valium'], 'midazolam': ['dormonid'],
+    'fenobarbital': ['gardenal'], 'bupropiona': ['wellbutrin', 'zyban'], 'escitalopram': ['lexapro'], 'fluoxetina': ['prozac'], 'fluvoxamina': ['luvox'], 'mirtazapina': ['remeron'],
+    'sertralina': ['zoloft'], 'trazodona': ['donaren'], 'venlafaxina': ['efexor'], 'haloperidol': ['haldol'], 'risperidona': ['risperdal'], 'pramipexol': ['sifrol', 'mirapex'],
+    'entacapona': ['comtan'], 'codeína': ['tylex'], 'tramadol': ['tramal'], 'morfina': ['dimorf'], 'metoclopramida': ['plasil'], 'domperidona': ['motilium'], 'loperamida': ['imosec'],
+    'furosemida': ['lasix'], 'varfarina': ['marevan', 'coumadin'], 'clortalidona': ['higroton'], 'metoprolol': ['selozok'], 'loratadina': ['claritin'], 'fexofenadina': ['allegra'],
+    'desloratadina': ['desalex'], 'levocetirizina': ['zyxem'], 'prednisona': ['meticorten'], 'dexametasona': ['decadron'], 'azatioprina': ['imuran'], 'cimetidina': ['tagamet'], 'ranitidina': ['antak']
+  };
+  var MEDS = [];
+  ACB.forEach(function (g) {
+    g[2].split(', ').forEach(function (n) {
+      var comb = /\*$/.test(n); n = n.replace(/\*$/, '');
+      var chaves = [semAc(n)].concat((ACB_EXTRA[n] || []).map(semAc));
+      MEDS.push({ nome: n, pts: g[0], classe: g[1], comb: comb, chaves: chaves });
+    });
+  });
+  function acharNaLista(txt) {
+    var t = ' ' + semAc(txt).replace(/[^a-z0-9]+/g, ' ') + ' ', achados = [];
+    MEDS.forEach(function (m) { if (m.chaves.some(function (c) { return t.indexOf(' ' + c.replace(/[^a-z0-9]+/g, ' ') + ' ') >= 0; })) achados.push(m.nome); });
+    return achados;
+  }
+  NT.def({
+    id: 'anticol', area: A, nome: 'Escala Brasileira de Carga Anticolinérgica', sigla: 'Carga anticolinérgica',
+    alias: 'anticolinergica anticolinergico carga acb nery reis idoso delirium quedas polifarmacia beers medicamentos',
+    sub: 'Nery e Reis, 2019: 125 medicamentos comercializados no Brasil, com escore de 1 a 3 conforme a atividade anticolinérgica. Marque os medicamentos em uso (inclusive os sem receita: antigripais, antialérgicos, relaxantes musculares) e some os pontos; os que não estão na tabela pontuam zero.',
+    inicial: function () { return { sel: {} }; },
+    render: function (c, st, k) {
+      if (!st.sel) st.sel = {};
+      var botoes = {};
+      // colar a lista de medicamentos
+      var ta = el('textarea', { placeholder: 'Ex.: Quetiapina 25 mg à noite\nOxibutinina 5 mg 2x/dia\nRivotril 2 mg' }); ta.value = st.cola || '';
+      ta.addEventListener('input', function () { st.cola = ta.value; });
+      var bAchar = el('button', { type: 'button', class: 'btn' }, 'Marcar os encontrados');
+      bAchar.addEventListener('click', function () {
+        var l = acharNaLista(ta.value);
+        l.forEach(function (n) { st.sel[n] = true; if (botoes[n]) botoes[n].setAttribute('aria-pressed', 'true'); });
+        k.upd();
+        NT.avisar(l.length ? (l.length === 1 ? '1 medicamento marcado' : l.length + ' medicamentos marcados') + '. Confira a seleção.' : 'Nenhum medicamento da escala foi encontrado no texto.');
+      });
+      c.appendChild(k.card('Colar a prescrição', 'Opcional. Reconhece o nome genérico e algumas marcas comuns; confira o que foi marcado.', [
+        el('label', { class: 'campo largo' }, [ta]), el('div', { class: 'acoes-linha' }, [bAchar])]));
+      // busca e lista
+      var fil = el('input', { type: 'search', placeholder: 'Filtrar por nome ou classe', class: 'filtro-med' });
+      var blocos = [];
+      var lista = el('div');
+      [3, 2, 1].forEach(function (p) {
+        var cab = el('h3', { class: 'escore-tit', text: 'Escore ' + p + (p === 3 ? ': atividade anticolinérgica forte' : p === 2 ? ': atividade moderada, dose-dependente' : ': atividade fraca ou potencial') });
+        lista.appendChild(cab);
+        var grupos = ACB.filter(function (g) { return g[0] === p; });
+        var linhas = [];
+        grupos.forEach(function (g) {
+          var cx = el('div', { class: 'chips' });
+          MEDS.filter(function (m) { return m.pts === p && m.classe === g[1]; }).forEach(function (m) {
+            var b = el('button', { type: 'button', class: 'op chipmed', 'aria-pressed': String(!!st.sel[m.nome]), 'data-nome': semAc(m.nome + ' ' + m.classe + ' ' + m.chaves.join(' ')) }, m.nome + (m.comb ? '*' : ''));
+            b.addEventListener('click', function () { if (st.sel[m.nome]) delete st.sel[m.nome]; else st.sel[m.nome] = true; b.setAttribute('aria-pressed', String(!!st.sel[m.nome])); k.upd(); });
+            botoes[m.nome] = b; cx.appendChild(b);
+          });
+          var ln = el('div', { class: 'classe-med' }, [el('div', { class: 'mini', text: g[1] }), cx]);
+          linhas.push(ln); lista.appendChild(ln);
+        });
+        blocos.push({ cab: cab, linhas: linhas });
+      });
+      fil.addEventListener('input', function () {
+        var q = semAc(fil.value).trim();
+        blocos.forEach(function (bl) {
+          var algum = false;
+          bl.linhas.forEach(function (ln) {
+            var vis = 0;
+            [].forEach.call(ln.querySelectorAll('.chipmed'), function (b) { var ok = !q || b.getAttribute('data-nome').indexOf(q) >= 0; b.hidden = !ok; if (ok) vis++; });
+            ln.hidden = !vis; if (vis) algum = true;
+          });
+          bl.cab.hidden = !algum;
+        });
+      });
+      c.appendChild(k.card('Medicamentos em uso', 'Toque para marcar. * Disponível no Brasil apenas em associação de dose fixa.', [el('label', { class: 'campo largo' }, [fil]), lista]));
+      c.appendChild(k.card('Pontos de atenção na prática neurológica', null, [el('ul', { class: 'lista-nota', html: [
+        '<b>Parkinson:</b> biperideno e triexifenidil (3) e amantadina (2) somam carga rapidamente; amantadina, quetiapina e um antimuscarínico urinário já passam de 3 pontos. Os dopaminérgicos pontuam 1.',
+        '<b>Demência:</b> oxibutinina, tolterodina, solifenacina e darifenacina (3) se opõem farmacologicamente aos inibidores da colinesterase. Se a urgência urinária surgiu após o início do inibidor, considerar cascata de prescrição antes de acrescentar outro medicamento. A mirabegrona (agonista β3) não está na escala e não soma carga anticolinérgica; a vantagem cognitiva é sustentada apenas por dados farmacológicos e observacionais, discordantes, e ela pode elevar a pressão arterial e custa mais (comentário editorial, não consta no artigo original).',
+        '<b>Insônia e ansiedade:</b> prometazina, hidroxizina e doxilamina (3) são frequentes em automedicação. Trazodona e mirtazapina pontuam 1.',
+        '<b>Dor e espasticidade:</b> ciclobenzaprina, orfenadrina, carisoprodol e tizanidina pontuam 3; baclofeno pontua 2. Atenção aos analgésicos combinados vendidos sem receita.',
+        '<b>Depressão:</b> amitriptilina, nortriptilina e paroxetina pontuam 3. Sertralina, escitalopram e citalopram pontuam 1.',
+        '<b>Epilepsia:</b> carbamazepina e oxcarbazepina pontuam 2; ácido valproico, clonazepam e fenobarbital pontuam 1. Lamotrigina, levetiracetam e lacosamida não estão na escala.',
+        '<b>Antigripais e antialérgicos:</b> perguntar ativamente. Associações com clorfeniramina, bronfeniramina ou dexclorfeniramina pontuam 3 por componente.'
+      ].map(function (t) { return '<li>' + t + '</li>'; }).join('') })]));
+    },
+    avaliar: function (st) {
+      var sel = MEDS.filter(function (m) { return st.sel && st.sel[m.nome]; });
+      if (!sel.length) return { placar: '0', sufixo: 'pontos', rotulo: 'Marque os medicamentos em uso' };
+      var tot = sel.reduce(function (s, m) { return s + m.pts; }, 0);
+      var fortes = sel.filter(function (m) { return m.pts === 3; });
+      var porEsc = [3, 2, 1].map(function (p) { var l = sel.filter(function (m) { return m.pts === p; }).map(function (m) { return m.nome; }); return l.length ? 'escore ' + p + ': ' + l.join(', ') : ''; }).filter(Boolean);
+      var relev = tot >= 3;
+      var rot = relev ? 'Carga clinicamente relevante' : 'Carga baixa';
+      var frase = (relev ? 'Total de 3 ou mais pontos: maior risco de declínio cognitivo, delirium, quedas e mortalidade.' : 'Total abaixo de 3 pontos.') + ' ' + porEsc.join('; ').replace(/^e/, 'E') + '.';
+      var alerta = fortes.length ? 'Medicamento de escore 3 (' + fortes.map(function (m) { return m.nome; }).join(', ') + '): em idoso com comprometimento cognitivo merece revisão, mesmo isolado.' : '';
+      var cop = ['Carga anticolinérgica (Escala Brasileira, Nery e Reis 2019): ' + tot + ' ' + (tot === 1 ? 'ponto' : 'pontos') + ' (' + NT.minus(rot) + ').'];
+      [3, 2, 1].forEach(function (p) { var l = sel.filter(function (m) { return m.pts === p; }); if (l.length) cop.push('- Escore ' + p + ': ' + l.map(function (m) { return m.nome; }).join(', ') + '.'); });
+      if (fortes.length) cop.push('Medicamento de escore 3 em uso: considerar revisão, sobretudo se houver comprometimento cognitivo.');
+      return { placar: String(tot), sufixo: 'pontos', rotulo: rot, classe: relev ? 'g4' : (tot ? 'g2' : 'g1'), frase: frase, alerta: alerta, copia: cop.join('\n') };
+    },
+    nota: 'O artigo original não define ponto de corte; o total de 3 ou mais pontos como carga clinicamente relevante é convenção herdada da escala ACB (Boustani, 2008). A escala não considera dose nem via de administração e ainda não foi validada contra desfechos clínicos; os medicamentos de escore 1 pesam pelo efeito cumulativo, e não isoladamente.',
+    refs: ['Nery RT, Reis AMM. Development of a Brazilian anticholinergic activity drug scale. Einstein (Sao Paulo). 2019;17(2):eAO4435. doi:10.31744/einstein_journal/2019AO4435.',
+      'Boustani M, Campbell N, Munger S, Maidment I, Fox C. Impact of anticholinergics on the aging brain: a review and practical application. Aging Health. 2008;4(3):311-20.']
+  });
+
+  // ---------- Escala Clínica de Fragilidade (CFS 2.0) ----------
+  var CFS_CAT = ['', 'Muito em forma', 'Em forma', 'Lidando bem', 'Fragilidade muito leve', 'Fragilidade leve', 'Fragilidade moderada', 'Fragilidade grave', 'Fragilidade muito grave', 'Doente terminal'];
+  var CFS_DESC = ['',
+    'Robusto, ativo, com energia e motivação. Pratica exercício regularmente. Está entre os mais aptos para a idade.',
+    'Sem sintomas de doença ativa, mas menos apto que o nível 1. Faz exercício ou é muito ativo de forma ocasional (por exemplo, conforme a estação do ano).',
+    'Problemas de saúde bem controlados, mesmo que com sintomas ocasionais. Não é regularmente ativo além da caminhada habitual.',
+    'Não depende de outros no dia a dia, mas os sintomas limitam as atividades. Queixa frequente de estar "mais lento" ou cansado ao longo do dia.',
+    'Lentificação evidente. Precisa de ajuda nas AIVD mais complexas (finanças, transporte, serviço doméstico pesado). Tipicamente compromete aos poucos as compras, sair sozinho, preparar refeições, manejar medicações e o serviço doméstico leve.',
+    'Precisa de ajuda em todas as atividades fora de casa e na manutenção da casa. Dificuldade com escadas, precisa de ajuda para o banho e pode precisar de ajuda mínima (supervisão, estímulo verbal) para se vestir.',
+    'Totalmente dependente para os cuidados pessoais, por causa física ou cognitiva. Ainda assim parece estável e sem alto risco de morrer nos próximos 6 meses.',
+    'Totalmente dependente e se aproximando do fim da vida. Tipicamente não consegue se recuperar nem de doenças menores.',
+    'Aproximando-se do fim da vida, com expectativa de vida inferior a 6 meses, sem outros sinais de fragilidade grave. Muitos mantêm funcionalidade até perto do óbito.'];
+  var FONTE = { p: 'paciente', f: 'familiar ou cuidador', a: 'paciente e familiar' };
+  NT.def({
+    id: 'cfs', area: A, nome: 'Escala Clínica de Fragilidade (CFS 2.0)', sigla: 'CFS',
+    alias: 'cfs clinical frailty scale escala clinica fragilidade rockwood idoso fragil dependencia',
+    sub: 'Rockwood, versão 2.0 (2020), em adaptação de uso clínico. Para pesquisa, usar a versão oficial licenciada (Dalhousie University).',
+    tipo: 'pontos', max: 9, copia: 'resumo',
+    secoes: [{ nome: 'Nível de fragilidade', dica: 'Classificar o estado <b>basal</b> (cerca de 2 semanas antes de doença aguda ou internação), pelo que o paciente <b>faz</b> no dia a dia, e não pelo que seria capaz de fazer. Na dúvida entre dois níveis, avaliar as atividades instrumentais e básicas de cada um. Indicada a partir de 65 anos; não validada em pessoas mais jovens nem em incapacidade estável de um único sistema (deficiência intelectual, lesão medular antiga).',
+      itens: [I('n', 'Escolha o nível que melhor descreve o paciente', CFS_CAT.slice(1).map(function (c, i) { return [i + 1, '<b>' + c + '.</b> ' + CFS_DESC[i + 1]]; }), { c: 'Nível', compacto: false })] }],
+    render: function (c, st, k) {
+      c.appendChild(k.card('Fonte da informação', null, [k.botoes('fonte', null, [['p', 'Paciente'], ['f', 'Familiar ou cuidador'], ['a', 'Ambos']])]));
+      c.appendChild(k.card('Pacientes com demência', 'O grau de fragilidade geralmente acompanha o grau de demência.', [el('ul', { class: 'lista-nota', html:
+        '<li><b>Demência leve</b> (em geral CFS 5): esquece detalhes de eventos recentes, embora lembre do evento em si; repete perguntas ou histórias; tende ao isolamento social.</li>' +
+        '<li><b>Demência moderada</b> (em geral CFS 6): memória recente muito comprometida, com memória remota aparentemente preservada; faz os cuidados pessoais com estímulo.</li>' +
+        '<li><b>Demência grave</b> (em geral CFS 7): não faz os cuidados pessoais sem ajuda.</li>' +
+        '<li><b>Demência muito grave</b> (em geral CFS 8): frequentemente acamado, muitos praticamente sem fala.</li>' })]));
+    },
+    interp: function (t) {
+      var cl = t <= 3 ? 'g1' : t === 4 ? 'g2' : t <= 6 ? 'g3' : 'g4';
+      return { rotulo: CFS_CAT[t], classe: cl, frase: 'CFS ' + t + ': ' + CFS_DESC[t] };
+    },
+    fraseNaCopia: false,
+    extraCopia: function (st) { var l = []; if (st.n) l.push(CFS_DESC[st.n]); if (st.fonte) l.push('Estado basal; informação obtida com ' + FONTE[st.fonte] + '.'); else l.push('Estado basal.'); return l; },
+    refs: ['Rockwood K, Song X, MacKnight C, Bergman H, Hogan DB, McDowell I, et al. A global clinical measure of fitness and frailty in elderly people. CMAJ. 2005;173(5):489-95.',
+      'Rockwood K, Theou O. Using the Clinical Frailty Scale in allocating scarce health care resources. Can Geriatr J. 2020;23(3):210-5.',
+      'Rodrigues MK, Jenkins RA, Malta V, Lopes CAC, Oliveira MF. Brazilian Portuguese adaptation of the updated Clinical Frailty Scale: cross-cultural adaptation, reliability, and convergent validity in hospitalized older adults. J Aging Res. 2026;2026:6605802.']
+  });
+
+  // ---------- Escala FRAIL ----------
+  var FR_DOENCAS = ['Hipertensão arterial', 'Diabetes', 'Câncer (exceto câncer de pele não melanoma)', 'Doença pulmonar crônica', 'Infarto do miocárdio', 'Insuficiência cardíaca', 'Angina', 'Asma', 'Artrite', 'AVC', 'Doença renal'];
+  var FR_FAD = [['todo', 'Todo o tempo'], ['maior', 'A maior parte do tempo'], ['parte', 'Parte do tempo'], ['pouco', 'Pouco tempo'], ['nenhum', 'Nenhum momento']];
+  function frPerda(st) { var a = num(st.pa), b = num(st.pb); return a && b && b > 0 ? (b - a) / b * 100 : null; }
+  NT.def({
+    id: 'frail', area: A, nome: 'Escala FRAIL', sigla: 'FRAIL',
+    alias: 'frail fragilidade morley aprahamian frail-br fadiga resistencia deambulacao doencas perda de peso idoso pre-fragil',
+    sub: 'Morley e cols., 2012; versão brasileira de Aprahamian e cols., 2017. Instrumento autorrelatado; em pacientes com comprometimento cognitivo, aplicar ao informante.',
+    inicial: function () { return { resp: 'p' }; },
+    render: function (c, st, k) {
+      c.appendChild(k.card('Respondente', null, [k.botoes('resp', null, [['p', 'Paciente'], ['i', 'Informante']], { obrigatorio: true })]));
+      c.appendChild(k.card('F: Fadiga', 'Nas últimas 4 semanas, por quanto tempo o(a) senhor(a) se sentiu cansado(a)? Pontua 1 se "todo o tempo" ou "a maior parte do tempo".', [k.botoes('f', null, FR_FAD)]));
+      c.appendChild(k.card('R: Resistência', 'Sozinho(a) e sem ajuda de aparelhos, o(a) senhor(a) tem dificuldade para subir 10 degraus sem parar para descansar?', [k.botoes('r', null, [[1, 'Sim'], [0, 'Não']])]));
+      c.appendChild(k.card('A: Deambulação', 'Sozinho(a) e sem ajuda de aparelhos, o(a) senhor(a) tem dificuldade para andar algumas centenas de metros (cerca de um quarteirão)?', [k.botoes('a', null, [[1, 'Sim'], [0, 'Não']])]));
+      c.appendChild(k.card('I: Doenças', 'Algum médico já disse que o(a) senhor(a) tem alguma destas doenças? Pontua 1 com 5 ou mais.', FR_DOENCAS.map(function (d, i) { return k.chk('d' + i, d); })));
+      var outL = el('div');
+      c.appendChild(k.card('L: Perda de peso', 'Quanto o(a) senhor(a) pesa hoje? E quanto pesava há 1 ano? Pontua 1 se a perda for maior que 5% do peso.', [
+        k.campos([k.num('pa', 'Peso atual', { unid: 'kg' }), k.num('pb', 'Peso há 1 ano', { unid: 'kg' })]), outL,
+        el('p', { class: 'mini', text: 'Sem os pesos, marque pelo relato:' }), k.botoes('l', null, [[1, 'Perdeu mais de 5%'], [0, 'Não perdeu mais de 5%']])]));
+      NT.defs.frail._outL = outL;
+    },
+    avaliar: function (st) {
+      var nD = FR_DOENCAS.filter(function (d, i) { return st['d' + i]; }).length;
+      var perda = frPerda(st), outL = NT.defs.frail._outL;
+      if (outL) outL.innerHTML = perda == null ? '' : '<p class="caixa ' + (perda > 5 ? 'alerta' : 'info') + '">Variação: ' + (perda >= 0 ? 'perda de ' + fmt(perda, 1) : 'ganho de ' + fmt(-perda, 1)) + '% em 1 ano' + (perda > 5 ? ' (pontua 1).' : ' (não pontua).') + '</p>';
+      var it = {
+        F: st.f ? (st.f === 'todo' || st.f === 'maior' ? 1 : 0) : null,
+        R: st.r != null ? st.r : null,
+        A: st.a != null ? st.a : null,
+        I: nD >= 5 ? 1 : 0,
+        L: perda != null ? (perda > 5 ? 1 : 0) : (st.l != null ? st.l : null)
+      };
+      var falta = ['F', 'R', 'A', 'L'].filter(function (x) { return it[x] == null; });
+      var tot = ['F', 'R', 'A', 'I', 'L'].reduce(function (s, x) { return s + (it[x] || 0); }, 0);
+      if (falta.length === 4 && !nD) return { placar: '0', sufixo: 'de 5', rotulo: 'Responda os itens' };
+      var cls = tot === 0 ? ['Robusto', 'g1'] : tot <= 2 ? ['Pré-frágil', 'g3'] : ['Frágil', 'g4'];
+      var nomesF = { F: 'Fadiga', R: 'Resistência', A: 'Deambulação', I: 'Doenças', L: 'Perda de peso' };
+      if (falta.length) return { placar: String(tot), sufixo: 'parcial', rotulo: 'Faltam itens', frase: 'Sem resposta: ' + falta.map(function (x) { return nomesF[x].toLowerCase(); }).join(', ') + '.' };
+      var fadT = (FR_FAD.filter(function (o) { return o[0] === st.f; })[0] || [])[1] || '';
+      var cop = ['FRAIL: ' + tot + '/5 (' + NT.minus(cls[0]) + ').',
+        '- Fadiga: ' + (it.F ? 'sim' : 'não') + ' (' + fadT.toLowerCase() + ')',
+        '- Resistência (10 degraus): ' + (it.R ? 'com dificuldade' : 'sem dificuldade'),
+        '- Deambulação (um quarteirão): ' + (it.A ? 'com dificuldade' : 'sem dificuldade'),
+        '- Doenças: ' + nD + (nD ? ' (' + FR_DOENCAS.filter(function (d, i) { return st['d' + i]; }).join(', ').toLowerCase() + ')' : '') + (it.I ? ', pontua' : ''),
+        '- Perda de peso: ' + (perda != null ? (perda >= 0 ? fmt(perda, 1) + '% em 1 ano (' + fmt(num(st.pb), 1) + ' para ' + fmt(num(st.pa), 1) + ' kg)' : 'sem perda (ganho de ' + fmt(-perda, 1) + '%)') : (it.L ? 'mais de 5% em 1 ano (relato)' : 'até 5% em 1 ano (relato)')),
+        'Respondente: ' + (st.resp === 'i' ? 'informante' : 'paciente') + '.'];
+      return { placar: String(tot), sufixo: 'de 5', rotulo: cls[0], classe: cls[1], frase: '0: robusto; 1 a 2: pré-frágil; 3 a 5: frágil.', copia: cop.join('\n') };
+    },
+    refs: ['Morley JE, Malmstrom TK, Miller DK. A simple frailty questionnaire (FRAIL) predicts outcomes in middle aged African Americans. J Nutr Health Aging. 2012;16(7):601-8.',
+      'Aprahamian I, Lin SM, Suemoto CK, Apolinario D, Oiring de Castro Cezar N, Elmadjian SM, et al. Feasibility and factor structure of the FRAIL scale in older adults. J Am Med Dir Assoc. 2017;18(4):367.e11-367.e18.',
+      'Aprahamian I, Cezar NOC, Izbicki R, Lin SM, Paulo DLV, Fattori A, et al. Screening for frailty with the FRAIL scale: a comparison with the phenotype criteria. J Am Med Dir Assoc. 2017;18(7):592-6.']
+  });
+
+  // ---------- Rastreamentos e avaliações periódicas ----------
+  var ST = { ind: ['Indicado', 'g1'], cond: ['Se aplicável', 'g2'], dec: ['Decisão compartilhada', 'g3'], nao: ['Não indicado', 'g0'] };
+  function planoRastreio(st) {
+    var a = num(st.idade), s = st.sexo, F = s === 'f', M = s === 'm', lim = !!st.lim;
+    var ma = num(st.macos), anosP = num(st.parou);
+    var G = [];
+    function grupo(nome) { var g = { nome: nome, itens: [] }; G.push(g); return g; }
+    function it(g, id, nome, sit, txt, fonte) { g.itens.push({ id: id, nome: nome, st: sit, txt: txt, fonte: fonte || '' }); }
+
+    var v = grupo('Vacinas');
+    it(v, 'flu', 'Influenza', 'ind', '1 dose por ano. SUS: trivalente. SBIm prefere a de alta dose (HD3V); na falta, 3V ou 4V.', 'SBIm 2026/2027; PNI 2026');
+    if (a >= 60) it(v, 'cov', 'Covid-19', 'ind', '1 dose a cada 6 meses (dose semestral no SUS a partir de 60 anos).', 'PNI 2026');
+    else it(v, 'cov', 'Covid-19', 'cond', 'Dose semestral a partir de 60 anos ou em grupos de risco.', 'PNI 2026');
+    it(v, 'vpc20', 'Pneumocócica conjugada 20-valente (VPC20)', a >= 60 ? 'ind' : 'cond', 'Dose única. Se já recebeu VPP23, intervalo de 1 ano; se recebeu VPC13 ou VPC15, intervalo de 2 meses. ' + (st.inst ? '<b>Disponível no SUS</b> (acamado, institucionalizado ou hospitalizado).' : 'No SUS só para acamados, institucionalizados, hospitalizados, indígenas sem vacina conjugada e grupos de risco (CRIE); nos demais, rede privada.'), 'SBIm 2026/2027; PNI 2026');
+    it(v, 'vpp23', 'Pneumocócica 23-valente (VPP23)', 'cond', 'Situações específicas, conforme o histórico vacinal (no SUS: acamados ou institucionalizados sem vacina conjugada prévia e indígenas).', 'PNI 2026');
+    it(v, 'vzr', 'Herpes zóster inativada (VZR)', a >= 50 ? 'ind' : 'nao', '2 doses (0 e 2 meses), a qualquer momento se não vacinado; indicada mesmo após episódio de zóster e em imunodeprimidos. Intervalo mínimo de 2 meses após a vacina atenuada. Só na rede privada.', 'SBIm 2026/2027');
+    if (a >= 70) it(v, 'vsr', 'Vírus sincicial respiratório (VSR)', 'ind', 'Dose única, em qualquer época do ano; sem dados sobre reforço. Arexvy ou Abrysvo, só na rede privada.', 'SBIm 2026/2027');
+    else if (a >= 60) it(v, 'vsr', 'Vírus sincicial respiratório (VSR)', st.rvsr ? 'ind' : 'dec', st.rvsr ? 'Dose única por maior risco de doença grave (comorbidade). Só na rede privada.' : 'Rotina a partir de 70 anos; de 60 a 69 anos, indicada se houver maior risco de doença grave (doença cardiopulmonar, neurológica, diabetes e outras).', 'SBIm 2026/2027');
+    it(v, 'dt', 'dTpa ou dT (difteria, tétano, coqueluche)', 'ind', 'Esquema completo: reforço com dTpa a cada ' + (st.lact ? '<b>5 anos</b> (contactante de lactentes)' : '10 anos') + '. Incompleto: 1 dTpa e completar com dT. Não vacinado: dTpa + 2 dT (0, 2 e 4 a 8 meses). SUS oferece dT.', 'SBIm 2026/2027; PNI 2026');
+    it(v, 'hb', 'Hepatite B', 'cond', 'Se não vacinado: 3 doses (0, 1 e 6 meses). Disponível no SUS.', 'PNI 2026');
+    it(v, 'ha', 'Hepatite A', 'cond', 'Após sorologia negativa, em exposição ou surto: 2 doses (0 e 6 meses). Não prioritária acima de 60 anos.', 'SBIm 2026/2027');
+    it(v, 'fa', 'Febre amarela', 'cond', 'Não vacinado previamente: a partir de 60 anos, avaliar risco e benefício caso a caso (áreas com circulação viral).', 'PNI 2026; SBIm 2026/2027');
+    it(v, 'mening', 'Meningocócica ACWY (ou C)', 'cond', 'Surtos e viagens: dose única.', 'SBIm 2026/2027');
+    it(v, 'scr', 'Tríplice viral', 'nao', 'Não rotineira acima de 60 anos; só em situações de risco aumentado. Contraindicada em imunodeprimidos.', 'SBIm 2026/2027');
+
+    var c = grupo('Rastreamento de câncer');
+    if (F) {
+      var mSt = a >= 50 && a <= 74 ? 'ind' : a >= 40 && a < 50 ? 'dec' : a > 74 ? (lim ? 'nao' : 'dec') : 'nao';
+      if (lim && mSt === 'ind') mSt = 'nao';
+      it(c, 'mama', 'Mama: mamografia', mSt, a > 74 ? 'Acima de 74 anos o SUS não restringe o exame: decisão individualizada (comorbidades, funcionalidade e expectativa de vida).' : a >= 50 ? 'Mamografia a cada 2 anos de 50 a 74 anos.' : 'De 40 a 49 anos: mamografia sob demanda, após orientação sobre riscos e benefícios. A Sociedade Brasileira de Mastologia recomenda mamografia anual a partir dos 40 anos.', 'MS/INCA, nota técnica 2025');
+    }
+    var ccr = a >= 50 && a <= 75 ? 'ind' : a > 75 ? 'dec' : 'nao';
+    if (lim && ccr !== 'nao') ccr = 'nao';
+    it(c, 'ccr', 'Colorretal: teste imunoquímico fecal (FIT)', ccr, a > 75 ? 'Acima de 75 anos: individualizar.' : 'FIT a cada 2 anos de 50 a 75 anos, em assintomáticos de risco padrão; resultado positivo leva à colonoscopia.', 'Diretrizes Brasileiras do Rastreamento do CCR, Conitec/MS 2026');
+    if (F) {
+      var col = st.hist ? 'nao' : a >= 25 && a <= 64 ? 'ind' : a > 64 ? (st.colo ? 'nao' : 'dec') : 'nao';
+      it(c, 'colo', 'Colo do útero: teste de DNA-HPV', col, st.hist ? 'Sem colo uterino (histerectomia total por causa benigna): não rastrear.' : a > 64 ? (st.colo ? 'Encerrar aos 64 anos com rastreamento prévio adequado e negativo.' : 'Rastreamento prévio inadequado ou desconhecido: individualizar.') : 'DNA-HPV oncogênico de 25 a 64 anos, a cada 5 anos se negativo; a citologia passa a ser exame de triagem dos positivos.', 'Diretrizes INCA/MS 2025');
+    }
+    if (M) it(c, 'psa', 'Próstata: PSA', lim ? 'nao' : a >= 50 ? 'dec' : 'nao', 'MS/INCA não recomendam rastreamento populacional; PSA só por decisão compartilhada se o homem solicitar. A SBU defende rastreamento individualizado a partir de 50 anos (45 nos grupos de risco).', 'Nota Técnica MS 9/2023; SBU 2026');
+    var tab = st.tab, pulm = 'nao', pTxt = 'TC de tórax de baixa dose anual de 50 a 80 anos com carga tabágica de 20 maços-ano ou mais, em fumantes atuais ou que pararam há menos de 15 anos. Sem programa no SUS.';
+    if (tab === 'atual' || tab === 'ex') {
+      if (a >= 50 && a <= 80) {
+        if (ma == null || (tab === 'ex' && anosP == null)) { pulm = 'cond'; pTxt = 'Informe a carga tabágica' + (tab === 'ex' ? ' e há quantos anos parou' : '') + '. ' + pTxt; }
+        else pulm = ma >= 20 && (tab === 'atual' || anosP < 15) ? (lim ? 'dec' : 'ind') : 'nao';
+      }
+    }
+    if (tab) it(c, 'pulmao', 'Pulmão: TC de baixa dose', pulm, pTxt, 'Consenso SBCT/SBPT/CBR; USPSTF 2021');
+
+    var o = grupo('Osteoporose');
+    var dmo = 'nao', dTxt = '';
+    if (F) { if (a >= 65) { dmo = 'ind'; dTxt = 'Densitometria (DXA) para todas as mulheres a partir de 65 anos.'; } else if (st.rosso) { dmo = 'ind'; dTxt = 'Pós-menopausa com menos de 65 anos e fator de risco.'; } else { dmo = 'dec'; dTxt = 'Pós-menopausa com menos de 65 anos: rastrear se o risco estiver aumentado pelo FRAX.'; } }
+    else if (M) { if (a >= 70) { dmo = 'ind'; dTxt = 'Homens a partir de 70 anos (SBDens/ABRASSO e protocolos do SUS; a USPSTF considera a evidência insuficiente).'; } else if (st.rosso) { dmo = 'ind'; dTxt = 'Homem com menos de 70 anos e fator de risco.'; } else { dmo = 'nao'; dTxt = 'Abaixo de 70 anos, só com fator de risco.'; } }
+    if (st.nosso && dmo !== 'ind') { dmo = 'dec'; dTxt += ' Condição neurológica com risco de fratura: considerar DMO mais cedo.'; }
+    if (s) it(o, 'dmo', 'Densitometria óssea', dmo, dTxt + ' Usar o FRAX Brasil com os limiares da ABRASSO; tratar também a osteoporose clínica (fratura por fragilidade), independentemente da DMO.', 'USPSTF 2025; SBDens/ABRASSO');
+    it(o, 'dmorep', 'Repetição da densitometria', 'cond', 'Prática usual: DMO normal ou osteopenia leve sem fatores de risco, intervalos longos (3 a 5 anos ou mais); em tratamento ou osteopenia significativa, a cada 1 a 2 anos.', 'Prática usual');
+
+    var cv = grupo('Cardiovascular e metabólico');
+    it(cv, 'pa', 'Pressão arterial', 'ind', 'Em toda consulta, também em ortostatismo (hipotensão ortostática: Parkinson, sinucleinopatias, diabetes, polifarmácia).', '');
+    it(cv, 'dm', 'Glicemia de jejum e/ou HbA1c', 'ind', 'A cada 1 a 3 anos conforme o risco. Metas menos rígidas no idoso frágil.', 'SBGG');
+    it(cv, 'lip', 'Perfil lipídico', a > 75 ? 'dec' : 'ind', a > 75 ? 'Acima de 75 anos: individualizar a prevenção primária.' : 'Periódico até cerca de 75 anos.', '');
+    if (M && a >= 65 && a <= 75) it(cv, 'aaa', 'Aneurisma de aorta abdominal: USG', tab === 'atual' || tab === 'ex' ? 'ind' : 'dec', tab === 'atual' || tab === 'ex' ? 'Uma única vez em homens de 65 a 75 anos que já fumaram.' : 'Homem que nunca fumou (ou tabagismo não informado): seletivo.', 'USPSTF 2019');
+    if (F && a >= 65 && a <= 75 && (tab === 'atual' || tab === 'ex')) it(cv, 'aaa', 'Aneurisma de aorta abdominal: USG', 'dec', 'Mulher que já fumou: evidência insuficiente; não indicado nas que nunca fumaram.', 'USPSTF 2019');
+
+    var inf = grupo('Infecções');
+    it(inf, 'hcv', 'Hepatite C', 'ind', 'Testar ao menos uma vez na vida (MS: a partir de 40 anos e grupos de risco).', 'MS; USPSTF');
+    it(inf, 'ist', 'HIV, sífilis e hepatite B', 'ind', 'Oferecer testagem: a vida sexual não termina na velhice.', '');
+
+    var b = grupo('Saúde bucal');
+    it(b, 'dent', 'Consulta odontológica', 'ind', (st.bucal ? '<b>A cada 6 meses</b> (dentes naturais com doença periodontal, xerostomia ou alto risco de cárie).' : 'Pelo menos anual; a cada 6 meses se houver doença periodontal, xerostomia ou alto risco de cárie.') + ' Rastrear perda dentária, prótese mal ajustada, lesão que não cicatriza em 2 semanas, candidíase e xerostomia (anticolinérgicos, antidepressivos, antipsicóticos).' + (st.anti ? ' <b>Em bisfosfonato ou denosumabe:</b> avaliação odontológica antes de procedimentos invasivos (osteonecrose de mandíbula).' : ''), 'MS, Saúde da Pessoa Idosa (prática usual)');
+
+    var g = grupo('Avaliação geriátrica ampla (anual, ou antes se houver mudança)');
+    [['func', 'Funcionalidade', 'Katz (ABVD) e Lawton (AIVD); base para as decisões de rastreio e tratamento.'],
+      ['cog', 'Cognição', 'MEEM, MoCA, teste do relógio, fluência verbal, se houver queixa do paciente ou da família (USPSTF: evidência insuficiente em assintomáticos).'],
+      ['humor', 'Humor', 'GDS-15.'],
+      ['quedas', 'Quedas, marcha e equilíbrio', 'Quedas no último ano, Timed Up and Go, velocidade de marcha, sentar e levantar; exercício para prevenção de quedas nos de maior risco.'],
+      ['frag', 'Fragilidade e sarcopenia', 'CFS, FRAIL ou Fried, SARC-F, força de preensão.'],
+      ['nutr', 'Nutrição', 'MNA, peso e IMC seriados; perda ponderal involuntária é sinal de alarme.'],
+      ['visao', 'Visão', 'Snellen e pergunta sobre dificuldade visual; oftalmologista a cada 1 a 2 anos a partir de 65 anos (prática usual).'],
+      ['aud', 'Audição', 'Teste do sussurro, HHIE-S; audiometria se alterado. Perda auditiva é fator de risco modificável para demência.'],
+      ['cont', 'Continência', 'Pergunta direta sobre perda urinária e fecal (subnotificada).'],
+      ['med', 'Medicamentos', 'Revisão da polifarmácia (Beers, STOPP/START) e da carga anticolinérgica.'],
+      ['sono', 'Sono', 'Insônia, sonolência, apneia, comportamento em sono REM.'],
+      ['social', 'Suporte social e cuidador', 'Rede de apoio, sobrecarga do cuidador (Zarit).'],
+      ['diret', 'Diretivas antecipadas', 'Procurador de saúde e preferências de cuidado no fim da vida; rever sobretudo no diagnóstico de demência.']
+    ].forEach(function (x) { it(g, x[0], x[1], 'ind', x[2], ''); });
+    return G;
+  }
+  function assinaturaEntrada(st) { return ['idade', 'sexo', 'lim', 'inst', 'rvsr', 'lact', 'hist', 'colo', 'tab', 'macos', 'parou', 'rosso', 'nosso', 'bucal', 'anti', 'naoInd'].map(function (k) { return String(st[k] == null ? '' : st[k]); }).join('|'); }
+  NT.def({
+    id: 'rastreio', area: A, nome: 'Rastreamentos e avaliações periódicas no idoso',
+    alias: 'rastreamento rastreio prevencao checklist idoso vacina vacinas mamografia densitometria colonoscopia fit pesquisa sangue oculto dna-hpv papanicolau psa dentista aga avaliacao geriatrica ampla',
+    sub: 'Informe a idade e o sexo para montar o plano em forma de lista. Não rastrear câncer de mama, próstata ou colorretal em idosos assintomáticos com expectativa de vida inferior a 10 anos (SBGG, Choosing Wisely Brasil). Toda decisão de rastreio considera o estado funcional e a expectativa de vida e é compartilhada com paciente e família.',
+    inicial: function () { return { feito: {} }; },
+    render: function (c, st, k) {
+      if (!st.feito) st.feito = {};
+      var refaz = function () { k.upd(); };
+      c.appendChild(k.card('Paciente', null, [
+        k.campos([k.num('idade', 'Idade', { inteiro: true, unid: 'anos' })]),
+        k.botoes('sexo', 'Sexo', [['f', 'Feminino'], ['m', 'Masculino']], { obrigatorio: true }),
+        k.chk('lim', 'Expectativa de vida inferior a 10 anos', { ajuda: 'Por exemplo, fragilidade grave (CFS 7 ou mais), demência avançada ou doença terminal.' })
+      ]));
+      var tabBox = el('div');
+      function desenharTab() {
+        tabBox.innerHTML = '';
+        tabBox.appendChild(k.botoes('tab', 'Tabagismo', [['nunca', 'Nunca fumou'], ['atual', 'Fuma'], ['ex', 'Ex-fumante']], { aoMudar: desenharTab }));
+        if (st.tab === 'atual' || st.tab === 'ex') tabBox.appendChild(k.campos([k.num('macos', 'Carga tabágica', { unid: 'maços-ano' }), st.tab === 'ex' ? k.num('parou', 'Parou há', { unid: 'anos' }) : null].filter(Boolean)));
+      }
+      desenharTab();
+      var algum = ['tab', 'inst', 'rvsr', 'lact', 'rosso', 'nosso', 'anti', 'bucal', 'hist', 'colo', 'naoInd'].some(function (x) { return st[x]; });
+      c.appendChild(el('details', { class: 'card det', open: algum }, [el('summary', { text: 'Situações que mudam o plano (opcional)' }), tabBox,
+        k.chk('inst', 'Acamado, institucionalizado ou hospitalizado', { ajuda: 'VPC20 disponível no SUS. Pacientes com demência institucionalizados entram nesse critério.' }),
+        k.chk('rvsr', 'Maior risco de doença grave por VSR (60 a 69 anos)', { ajuda: 'Doença cardiopulmonar, neurológica, diabetes e outras comorbidades.' }),
+        k.chk('lact', 'Contactante de lactentes', { ajuda: 'Reforço de dTpa a cada 5 anos.' }),
+        k.chk('rosso', 'Fator de risco para osteoporose', { ajuda: 'Fratura por fragilidade, prednisona ≥ 5 mg/dia por mais de 3 meses, deficiência estrogênica antes dos 45 anos, hipogonadismo, IMC < 19, perda de estatura ≥ 2,5 cm ou hipercifose, doença ou medicamento que cause perda óssea.' }),
+        k.chk('nosso', 'Condição neurológica com risco de fratura', { ajuda: 'Parkinson, demência, AVC, epilepsia com indutor enzimático (carbamazepina, fenitoína, fenobarbital), quedas recorrentes.' }),
+        k.chk('anti', 'Em uso de bisfosfonato ou denosumabe'),
+        k.chk('bucal', 'Dentes naturais com doença periodontal, xerostomia ou alto risco de cárie'),
+        k.chk('hist', 'Histerectomia total por causa benigna'),
+        k.chk('colo', 'Rastreamento do colo do útero prévio adequado e negativo'),
+        k.chk('naoInd', 'Mostrar também os itens não indicados')
+      ]));
+      var saida = el('div'); c.appendChild(saida);
+      var bImp = el('button', { type: 'button', class: 'btn' }, 'Imprimir a lista para o paciente');
+      bImp.addEventListener('click', function () { imprimirPlano(st); });
+      c.appendChild(el('div', { class: 'acoes-linha' }, [bImp]));
+      var assin = null;
+      NT.defs.rastreio._desenhar = function () {
+        var a = assinaturaEntrada(st); if (a === assin) return; assin = a;
+        saida.innerHTML = '';
+        if (num(st.idade) == null || !st.sexo) { saida.appendChild(k.card('Plano', null, [el('p', { class: 'dica', text: 'Informe a idade e o sexo.' })])); return; }
+        planoRastreio(st).forEach(function (g) {
+          var itens = g.itens.filter(function (i) { return st.naoInd || i.st !== 'nao'; });
+          if (!itens.length) return;
+          var card = k.card(g.nome, null, []);
+          itens.forEach(function (i) {
+            var cb = el('input', { type: 'checkbox', 'aria-label': 'Em dia: ' + i.nome }); cb.checked = !!st.feito[i.id]; cb.disabled = i.st === 'nao';
+            cb.addEventListener('change', function () { if (cb.checked) st.feito[i.id] = true; else delete st.feito[i.id]; refaz(); });
+            card.appendChild(el('label', { class: 'ck rast' + (i.st === 'nao' ? ' apagado' : '') }, [cb, el('span', null, [
+              el('span', { class: 'rast-cab' }, [el('b', { text: i.nome }), el('span', { class: 'grau ' + ST[i.st][1], text: ST[i.st][0] })]),
+              el('small', { html: i.txt + (i.fonte ? ' <i>(' + i.fonte + ')</i>' : '') })])]));
+          });
+          saida.appendChild(card);
+        });
+        saida.appendChild(el('p', { class: 'mini', text: 'Marque a caixa quando o item estiver em dia ou já solicitado. Pacientes com comorbidades ou imunossupressão: consultar o Calendário SBIm Pacientes Especiais e o Manual dos CRIE. Sempre que possível, aplicar as vacinas na mesma visita.' }));
+      };
+    },
+    avaliar: function (st) {
+      if (NT.defs.rastreio._desenhar) NT.defs.rastreio._desenhar();
+      var a = num(st.idade);
+      if (a == null || !st.sexo) return { placar: '-', sufixo: '', rotulo: 'Informe a idade e o sexo' };
+      var G = planoRastreio(st), pend = 0, tot = 0, linhas = [];
+      linhas.push('Rastreamentos e avaliações periódicas (' + a + ' anos, sexo ' + (st.sexo === 'f' ? 'feminino' : 'masculino') + (st.lim ? ', expectativa de vida inferior a 10 anos' : '') + '):');
+      G.forEach(function (g) {
+        var its = g.itens.filter(function (i) { return i.st !== 'nao'; }); if (!its.length) return;
+        linhas.push(g.nome.replace(/ \(.*\)$/, '') + ':');
+        its.forEach(function (i) {
+          var ok = !!(st.feito || {})[i.id];
+          if (i.st === 'ind') { tot++; if (!ok) pend++; }
+          linhas.push('- ' + i.nome + ': ' + (ok ? 'em dia' : NT.minus(ST[i.st][0])) + '.');
+        });
+      });
+      return { placar: String(pend), sufixo: 'de ' + tot + ' indicados pendentes', rotulo: pend ? 'Itens pendentes' : 'Tudo em dia', classe: pend ? 'g3' : 'g1',
+        frase: 'Plano para ' + a + ' anos, sexo ' + (st.sexo === 'f' ? 'feminino' : 'masculino') + '.', copia: linhas.join('\n') };
+    },
+    nota: 'Itens marcados como prática usual não têm periodicidade fixada em diretriz nacional. Este planejador organiza recomendações gerais e não substitui o julgamento clínico nem a decisão compartilhada.',
+    refs: ['Sociedade Brasileira de Imunizações. Calendário de vacinação SBIm idoso 2026/2027 [Internet]. São Paulo: SBIm; 2026 [versão de 19 jun 2026]. Disponível em: https://sbim.org.br/calendarios-de-vacinacao',
+      'Ministério da Saúde (BR). Calendário Nacional de Vacinação 2026: idoso [Internet]. Brasília: Ministério da Saúde; 2026. Disponível em: https://www.gov.br/saude/pt-br/vacinacao',
+      'Ministério da Saúde (BR), Instituto Nacional de Câncer. Nota técnica sobre o acesso à mamografia no SUS. Rio de Janeiro: INCA; 2025.',
+      'Ministério da Saúde (BR), Conitec. Diretrizes Brasileiras do Rastreamento do Câncer de Cólon e Reto. Relatório de Recomendação nº 1.106. Brasília: Ministério da Saúde; 2026.',
+      'Instituto Nacional de Câncer (BR). Diretrizes brasileiras para o rastreamento do câncer do colo do útero. 3ª ed., vol. 1. Rio de Janeiro: INCA; 2025.',
+      'Ministério da Saúde (BR), Instituto Nacional de Câncer. Nota Técnica nº 9/2023: rastreamento populacional do câncer de próstata. Brasília: Ministério da Saúde; 2023.',
+      'US Preventive Services Task Force. Screening for osteoporosis to prevent fractures: US Preventive Services Task Force recommendation statement. JAMA. 2025;333(6):498-508.',
+      'US Preventive Services Task Force. Screening for lung cancer: US Preventive Services Task Force recommendation statement. JAMA. 2021;325(10):962-70.',
+      'US Preventive Services Task Force. Screening for abdominal aortic aneurysm: US Preventive Services Task Force recommendation statement. JAMA. 2019;322(22):2211-8.',
+      'Associação Brasileira de Avaliação Óssea e Osteometabolismo. FRAX Brasil [Internet]. Disponível em: https://abrasso.org.br/frax-brasil/',
+      'Sociedade Brasileira de Geriatria e Gerontologia. Choosing Wisely Brasil: recomendações em geriatria. Rio de Janeiro: SBGG.']
+  });
+  function imprimirPlano(st) {
+    var a = num(st.idade);
+    if (a == null || !st.sexo) { NT.avisar('Informe a idade e o sexo antes de imprimir.'); return; }
+    var nome = pacBarra(), md = medicoCfg(), hoje = new Date();
+    var data = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
+    var corpo = planoRastreio(st).map(function (g) {
+      var its = g.itens.filter(function (i) { return i.st === 'ind' || i.st === 'dec' || (i.st === 'cond' && st.feito[i.id]); });
+      if (!its.length) return '';
+      return '<h2>' + escH(g.nome.replace(/ \(.*\)$/, '')) + '</h2><ul>' + its.map(function (i) {
+        return '<li><span class="cx">' + (st.feito[i.id] ? '&#10003;' : '') + '</span><div><b>' + escH(i.nome) + '</b>' + (i.st === 'dec' ? ' <i>(conversar com o médico)</i>' : '') + '<br><small>' + i.txt.replace(/<(?!\/?b>)[^>]*>/g, '') + '</small></div></li>';
+      }).join('') + '</ul>';
+    }).join('');
+    var med = md.medicoNome || md.medicoNomeCurto || '';
+    var crm = md.crm ? 'CRM ' + String(md.crm).replace(/^\s*CRM[:\s]*/i, '') : '';
+    var html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Plano de prevenção</title><style>' +
+      '@page{size:A4;margin:0}body{margin:0;padding:14mm 15mm;font:10.5pt/1.35 Arial,Helvetica,sans-serif;color:#111}' +
+      'h1{font-size:15pt;margin:0 0 2mm}p.id{margin:0 0 5mm;font-size:10pt}h2{font-size:11pt;margin:5mm 0 1.5mm;border-bottom:1px solid #999;padding-bottom:1mm;break-after:avoid}' +
+      'ul{list-style:none;margin:0;padding:0}li{display:flex;gap:3mm;padding:1.2mm 0;break-inside:avoid}.cx{flex:none;width:4mm;height:4mm;border:1px solid #333;margin-top:.6mm;font-size:9pt;line-height:4mm;text-align:center}' +
+      'small{font-size:8.8pt;color:#333}.pe{margin-top:8mm;font-size:8pt;color:#555}</style></head><body>' +
+      '<h1>Plano de rastreamento e prevenção</h1><p class="id">' + (nome ? '<b>Paciente:</b> ' + escH(nome) + ' &nbsp; ' : '') + '<b>Idade:</b> ' + a + ' anos &nbsp; <b>Data:</b> ' + data + '</p>' + corpo +
+      '<p class="pe">Marque cada item quando estiver feito. Leve esta folha nas próximas consultas.' + (med ? ' ' + escH(med) + (crm ? ', ' + escH(crm) : '') + '.' : '') + '</p></body></html>';
+    imprimir(html);
   }
 })();
 

@@ -25,6 +25,7 @@
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   --navw:272px;
+  --local-bg:#BFE3CC; --local-bg-h:#AFDBBF; --local-rule:#93C9A6; --local-ink:#123B2A;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#11171A; --card:#182024; --ink:#E8ECEA; --ink70:#B4BDBA; --ink45:#8D9895;
@@ -33,7 +34,7 @@
   --soft:#1D2A26; --soft-hover:#243530; --clay:#D9A07F;
   --warn-bg:#2B2216; --warn-ink:#E9C892; --warn-rule:#5C4628;
   --toast-bg:#E8ECEA; --toast-ink:#11171A; --scrim:rgba(0,0,0,.5);
-  --trace:rgba(17,23,26,.25); color-scheme:dark}}
+  --trace:rgba(17,23,26,.25); --local-bg:#1F3A2E; --local-bg-h:#27483A; --local-rule:#3A6550; --local-ink:#BFE3CC; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#11171A; --card:#182024; --ink:#E8ECEA; --ink70:#B4BDBA; --ink45:#8D9895;
   --rule:#2A3438; --pine:#8FC3AE; --pine-ink:#11171A; --pine-hover:#A6D2C0; --sage:#5E8F7C;
@@ -41,7 +42,7 @@
   --soft:#1D2A26; --soft-hover:#243530; --clay:#D9A07F;
   --warn-bg:#2B2216; --warn-ink:#E9C892; --warn-rule:#5C4628;
   --toast-bg:#E8ECEA; --toast-ink:#11171A; --scrim:rgba(0,0,0,.5);
-  --trace:rgba(17,23,26,.25); color-scheme:dark}
+  --trace:rgba(17,23,26,.25); --local-bg:#1F3A2E; --local-bg-h:#27483A; --local-rule:#3A6550; --local-ink:#BFE3CC; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden}
@@ -139,8 +140,26 @@ body:not(.logado) .shell{display:none}
 .topo .bt:focus-visible{outline:2px solid var(--sage);outline-offset:1px}
 #abrirNav{display:none}
 .titulo-topo{font:700 18px/1 var(--serif);white-space:nowrap}
-@media (min-width:861px){body.sem-ferr .topo{display:none}}
 body:not(.sem-ferr) .titulo-topo{display:none}
+@media (min-width:861px){body.sem-ferr .titulo-topo{display:none}}
+.topo-dir{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.topo .bt-ic{padding:0;width:38px;color:var(--ink)}
+.topo .bt-ic svg.ic{width:19px;height:19px}
+.topo .bt:hover{background:var(--nav-hover)}
+.topo .bt-local{background:var(--local-bg);border-color:var(--local-rule);color:var(--local-ink);gap:8px;padding:0 13px;font-weight:700}
+.topo .bt-local:hover{background:var(--local-bg-h)}
+.bt-local .pt{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;flex:none}
+.local-wrap{position:relative}
+.local-info{position:absolute;right:0;top:46px;width:max-content;max-width:min(300px,80vw);background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 10px 30px rgba(16,27,45,.16);z-index:40}
+#recolherNav svg.ic{transition:transform .15s}
+body.nav-recolhida #recolherNav svg.ic{transform:scaleX(-1)}
+@media (min-width:861px){
+  body.nav-recolhida .shell{grid-template-columns:0 minmax(0,1fr)}
+  body.nav-recolhida .nav{visibility:hidden;overflow:hidden;border-right:0}
+}
+@media (max-width:860px){#recolherNav{display:none}}
+@media (max-width:600px){.topo .bt-local{padding:0;width:38px}.bt-local .tx{display:none}.topo-dir{gap:6px}}
+@media (max-width:480px){body:not(.sem-ferr) .local-wrap,body:not(.sem-ferr) #btTema{display:none}}
 .busca{position:relative;flex:1;max-width:620px}
 .busca input{width:100%;height:42px;border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:0 40px 0 38px;font-size:15px}
 .busca input:focus{outline:3px solid var(--sage);outline-offset:0;border-color:var(--pine)}
@@ -437,6 +456,10 @@ dialog .campo input{background:var(--paper)}
     <symbol id="i-duvida" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2v.3"/></symbol>
     <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="i-bengala" viewBox="0 0 24 24"><circle cx="10" cy="4.5" r="2"/><path d="M10 7.5 8 13l-2 8M9.2 10.5l3.3 2.3M8 13l3 3 1 5"/><path d="M15.5 12.5v8.5M15.5 12.5a1.8 1.8 0 0 0-3.2-1"/></symbol>
+    <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m15.5 9.5-2.5 2.5 2.5 2.5"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-engrenagem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
     <symbol id="i-mente" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M9 21v-3.5a3 3 0 0 1 6 0V21"/><path d="M10 9h4"/></symbol>
   </defs>
 </svg>
@@ -509,6 +532,7 @@ dialog .campo input{background:var(--paper)}
   <div class="area-principal">
     <div class="topo">
       <button type="button" class="bt" id="abrirNav" aria-controls="nav" aria-expanded="false" aria-label="Abrir menu">&#9776;</button>
+      <button type="button" class="bt bt-ic" id="recolherNav" aria-controls="nav" aria-expanded="true" aria-label="Recolher a barra lateral" title="Recolher a barra lateral"><svg class="ic" aria-hidden="true"><use href="#i-painel"/></svg></button>
       <span class="titulo-topo">Neurotools</span>
       <div class="busca" id="busca" role="combobox" aria-expanded="false" aria-owns="resultados" aria-haspopup="listbox">
         <svg class="lupa" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -517,6 +541,14 @@ dialog .campo input{background:var(--paper)}
         <div id="resultados" role="listbox" hidden></div>
       </div>
       <button type="button" class="bt" id="fav" aria-pressed="false" aria-label="Favoritar" title="Favoritar" hidden>&#9734;</button>
+      <div class="topo-dir">
+        <div class="local-wrap">
+          <button type="button" class="bt bt-local" id="btLocal" aria-label="Local" aria-expanded="false" aria-controls="localInfo"><span class="pt" aria-hidden="true"></span><span class="tx">Local</span></button>
+          <div class="local-info" id="localInfo" role="status" hidden>Este site funciona dentro do seu navegador, sem upload de dados.</div>
+        </div>
+        <button type="button" class="bt bt-ic" id="btTema" aria-label="Modo noturno" title="Modo noturno"><svg class="ic" aria-hidden="true"><use href="#i-lua"/></svg></button>
+        <button type="button" class="bt bt-ic" id="btConfig" aria-label="Configurações: dados do médico" title="Configurações: dados do médico"><svg class="ic" aria-hidden="true"><use href="#i-engrenagem"/></svg></button>
+      </div>
     </div>
     <div class="conteudo">
       <div id="inicio" tabindex="-1">
@@ -574,7 +606,7 @@ dialog .campo input{background:var(--paper)}
 <script>
 (function () {
   'use strict';
-  var NT_VERSAO = '1.3.6';
+  var NT_VERSAO = '1.3.7';
   var RODAPE = '<b>Neurotools ' + NT_VERSAO + ' é um projeto de código aberto, sob licença MIT.</b> Cabe ao julgamento médico conferir a acurácia das informações obtidas e decidir criteriosamente o que fazer com elas. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade e termos de uso</a>.';
   document.getElementById('rodape').innerHTML = RODAPE;
 
@@ -753,7 +785,8 @@ dialog .campo input{background:var(--paper)}
     { nome: 'Dor neuropática', slug: 'dor', ic: 'i-chama' },
     { nome: 'Vascular', slug: 'vascular', ic: 'i-gota' },
     { nome: 'Psiquiatria', slug: 'psiquiatria', ic: 'i-mente' },
-    { nome: 'Neuroimunologia', slug: 'neuroimunologia', ic: 'i-escudo' }
+    { nome: 'Neuroimunologia', slug: 'neuroimunologia', ic: 'i-escudo' },
+    { nome: 'Geriatria', slug: 'geriatria', ic: 'i-bengala' }
   ];
   var areaPorNome = {}, areaPorSlug = {};
   AREAS.forEach(function (a) { areaPorNome[a.nome] = a; areaPorSlug[a.slug] = a; });
@@ -897,7 +930,11 @@ dialog .campo input{background:var(--paper)}
     ['hunthess', 'Hunt-Hess', 'Vascular', 'hunt hess hsa'],
     ['fisher', 'Fisher e Fisher modificada', 'Vascular', 'fisher hsa tomografia'],
     ['rmsangue', 'Evolução do sangue na RM', 'Vascular', 'ressonancia rm sangue hemorragia hematoma idade fase t1 t2 flair swi hemossiderina metahemoglobina'],
-    ['higroma', 'Higroma x hematoma subdural crônico na RM', 'Vascular', 'higroma hematoma subdural cronico colecao rm flair swi veia cortical']
+    ['higroma', 'Higroma x hematoma subdural crônico na RM', 'Vascular', 'higroma hematoma subdural cronico colecao rm flair swi veia cortical'],
+    ['rastreio', 'Rastreamentos e avaliações periódicas', 'Geriatria', 'rastreamento rastreio prevencao checklist idoso vacinas mamografia densitometria colonoscopia fit dna-hpv psa dentista avaliacao geriatrica ampla aga'],
+    ['cfs', 'Escala Clínica de Fragilidade (CFS 2.0)', 'Geriatria', 'cfs clinical frailty scale fragilidade rockwood idoso'],
+    ['frail', 'Escala FRAIL', 'Geriatria', 'frail fragilidade morley pre-fragil idoso'],
+    ['anticol', 'Carga anticolinérgica (escala brasileira)', 'Geriatria', 'anticolinergica anticolinergico carga acb nery reis idoso polifarmacia delirium quedas']
   ];
 
   // onde cada item mora no site
@@ -955,8 +992,9 @@ dialog .campo input{background:var(--paper)}
     respcgrp: 'Anti-CGRP e toxina', preempt: 'Anti-CGRP e toxina', diariocef: 'Diário', midas: 'Incapacidade e resposta', hit6: 'Incapacidade e resposta', mtoq: 'Incapacidade e resposta',
     'cognitivo-zescores': 'Testes e escalas', 'cognitivo-meem': 'Testes e escalas', 'cognitivo-conv': 'Testes e escalas', 'cognitivo-cdr': 'Testes e escalas', 'cognitivo-fast': 'Testes e escalas', 'cognitivo-pfeffer': 'Testes e escalas', 'cognitivo-madrs': 'Testes e escalas', katz: 'Testes e escalas', iqcode: 'Testes e escalas', mace: 'Testes e escalas', npiq: 'Testes e escalas',
     'cognitivo-antiamiloide': 'Terapia antiamiloide', aria: 'Terapia antiamiloide',
-    nihss: 'AVC isquêmico', hints: 'AVC isquêmico', ascod: 'AVC isquêmico', rope: 'AVC isquêmico', sich: 'Hemorragia intracerebral', phases: 'Aneurisma e HSA', hunthess: 'Aneurisma e HSA', fisher: 'Aneurisma e HSA', rmsangue: 'Neuroimagem', higroma: 'Neuroimagem' };
-  var ORDEM_SUB = { 'Cognição': ['Testes e escalas', 'Terapia antiamiloide'], 'Movimento': ['Parkinson', 'Parkinsonismos atípicos', 'Tremor, distonia e outros', 'Fármacos e parkinsonismo'], 'Neuromuscular': ['Miastenia', 'ELA', 'Guillain-Barré', 'Nervos cranianos'], 'Cefaleia': ['Diário', 'Incapacidade e resposta', 'Anti-CGRP e toxina'], 'Vascular': ['AVC isquêmico', 'Hemorragia intracerebral', 'Aneurisma e HSA', 'Neuroimagem'] };
+    nihss: 'AVC isquêmico', hints: 'AVC isquêmico', ascod: 'AVC isquêmico', rope: 'AVC isquêmico', sich: 'Hemorragia intracerebral', phases: 'Aneurisma e HSA', hunthess: 'Aneurisma e HSA', fisher: 'Aneurisma e HSA', rmsangue: 'Neuroimagem', higroma: 'Neuroimagem',
+    rastreio: 'Prevenção', cfs: 'Fragilidade', frail: 'Fragilidade', anticol: 'Medicamentos' };
+  var ORDEM_SUB = { 'Geriatria': ['Prevenção', 'Fragilidade', 'Medicamentos'], 'Cognição': ['Testes e escalas', 'Terapia antiamiloide'], 'Movimento': ['Parkinson', 'Parkinsonismos atípicos', 'Tremor, distonia e outros', 'Fármacos e parkinsonismo'], 'Neuromuscular': ['Miastenia', 'ELA', 'Guillain-Barré', 'Nervos cranianos'], 'Cefaleia': ['Diário', 'Incapacidade e resposta', 'Anti-CGRP e toxina'], 'Vascular': ['AVC isquêmico', 'Hemorragia intracerebral', 'Aneurisma e HSA', 'Neuroimagem'] };
 
   var CAT = [], porId = {};
   ANTIGAS.forEach(function (a) { CAT.push({ id: a[0], nome: a[1], area: a[2], tool: a[3], sub: a[4], alvo: a[5], alias: a[6], acao: !!a[7] }); });
@@ -2023,7 +2061,7 @@ dialog .campo input{background:var(--paper)}
       f.title = TOOLNOME[tool]; f.setAttribute('allow', 'clipboard-write');
       f.hidden = !(atual && atual.tool === tool); f.__depois = depois;
       f.addEventListener('load', function () {
-        prontos[tool] = true; vigiar(tool); injetarRodape(docDe(tool)); ganchoCopia(tool);
+        prontos[tool] = true; vigiar(tool); injetarRodape(docDe(tool)); ganchoCopia(tool); if (window.ntAplicarTemaQuadro) window.ntAplicarTemaQuadro(tool);
         if (atual && atual.tool === tool) carregando.hidden = true;
         var fn = f.__depois; f.__depois = null; if (fn) fn();
       });
@@ -2103,6 +2141,47 @@ dialog .campo input{background:var(--paper)}
       document.getElementById('endExportar').addEventListener('click', function () { exportar(false); });
     }, function () { location.replace(destino); });
   })();
+
+  // ================= barra superior: local, tema, configurações e barra lateral =================
+  var btLocal = document.getElementById('btLocal'), localInfo = document.getElementById('localInfo');
+  function fecharLocal() { localInfo.hidden = true; btLocal.setAttribute('aria-expanded', 'false'); }
+  btLocal.addEventListener('click', function (e) { e.stopPropagation(); var ab = localInfo.hidden; localInfo.hidden = !ab; btLocal.setAttribute('aria-expanded', ab ? 'true' : 'false'); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.local-wrap')) fecharLocal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharLocal(); });
+  document.getElementById('btConfig').addEventListener('click', function () { ir('lme-medico', true); });
+
+  var btTema = document.getElementById('btTema'), mqEscuro = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function temaEfetivo() { var t = ler('nt.tema', ''); return t === 'dark' || t === 'light' ? t : (mqEscuro && mqEscuro.matches ? 'dark' : 'light'); }
+  function aplicarTemaQuadro(tool) {
+    var t = ler('nt.tema', ''), d = docDe(tool); if (!d) return;
+    if (t) d.documentElement.setAttribute('data-theme', t); else d.documentElement.removeAttribute('data-theme');
+  }
+  function aplicarTema() {
+    var t = ler('nt.tema', ''), ef = temaEfetivo();
+    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+    var escuro = ef === 'dark';
+    btTema.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#' + (escuro ? 'i-sol' : 'i-lua') + '"/></svg>';
+    btTema.title = escuro ? 'Modo diurno' : 'Modo noturno'; btTema.setAttribute('aria-label', btTema.title);
+    Object.keys(quadros).forEach(function (k) { if (prontos[k]) aplicarTemaQuadro(k); });
+  }
+  btTema.addEventListener('click', function () {
+    var novo = temaEfetivo() === 'dark' ? 'light' : 'dark';
+    // voltando ao tema do sistema, deixa de fixar a escolha
+    if (mqEscuro && (mqEscuro.matches ? 'dark' : 'light') === novo) { try { localStorage.removeItem('nt.tema'); } catch (e) {} } else gravar('nt.tema', novo);
+    aplicarTema();
+  });
+  if (mqEscuro && mqEscuro.addEventListener) mqEscuro.addEventListener('change', aplicarTema);
+  window.ntAplicarTemaQuadro = aplicarTemaQuadro;
+
+  var btRecolher = document.getElementById('recolherNav');
+  function aplicarNav() {
+    var rec = !!ler('nt.navRecolhida', false);
+    document.body.classList.toggle('nav-recolhida', rec);
+    btRecolher.setAttribute('aria-expanded', rec ? 'false' : 'true');
+    btRecolher.title = rec ? 'Mostrar a barra lateral' : 'Recolher a barra lateral'; btRecolher.setAttribute('aria-label', btRecolher.title);
+  }
+  btRecolher.addEventListener('click', function () { gravar('nt.navRecolhida', !ler('nt.navRecolhida', false)); aplicarNav(); });
+  aplicarTema(); aplicarNav();
 
   montarMenu(); atualizarUsuario(); contarRenovar(); recarregarPacientes();
   iniciarAuth();

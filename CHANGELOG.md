@@ -2,6 +2,17 @@
 
 Numeração: **1.x** para entregas com novidades (novas escalas, critérios, relatórios ou seções); **1.x.y** para correções pequenas; **2.0** reservado para mudança grande de estrutura.
 
+## 1.3.7 (9 de dezembro de 2026)
+
+- Escalas e instrumentos: nova área **Geriatria**, com quatro instrumentos.
+  - **Rastreamentos e avaliações periódicas**: com a idade e o sexo, monta o plano em forma de lista (vacinas, rastreamento de câncer, osteoporose, cardiovascular e metabólico, infecções, saúde bucal e domínios da avaliação geriátrica ampla), cada item marcado como indicado, se aplicável, decisão compartilhada ou não indicado, com a fonte. Situações opcionais ajustam o plano (expectativa de vida inferior a 10 anos, tabagismo e carga tabágica, institucionalização, fatores de risco ósseo, condições neurológicas, histerectomia, entre outras). Caixa "em dia" por item, cópia para o prontuário e folha A4 para o paciente.
+  - **Escala Brasileira de Carga Anticolinérgica** (Nery e Reis, 2019): 125 medicamentos por escore e classe, com filtro e reconhecimento da prescrição colada (genéricos e marcas comuns); total, alerta para medicamento de escore 3 e pontos de atenção na prática neurológica.
+  - **Escala Clínica de Fragilidade (CFS 2.0)**, com orientação para pacientes com demência e fonte da informação.
+  - **Escala FRAIL** (versão brasileira), com contagem automática das doenças e cálculo da perda de peso.
+- Relatório de foslevodopa: parágrafo novo na justificativa técnica, ressaltando que o paciente não tem condições motoras de manusear a bomba sozinho, que instalação, programação, titulação, intercorrências e acompanhamento dependem de equipe de saúde habilitada, conforme o cronograma de visitas, e que não existe alternativa terapêutica adequada no rol da ANS para o caso.
+- Barra superior em todas as páginas, com três botões à direita: **Local** (explica que o site funciona dentro do navegador, sem upload de dados), **modo diurno ou noturno** (a escolha fica guardada no navegador; sem escolha, segue o sistema) e **configurações** (dados do médico).
+- Botão para **recolher a barra lateral** no computador (a escolha fica guardada no navegador).
+
 ## 1.3.6 (29 de novembro de 2026)
 
 - Receituário simples em nova apresentação: folha A4 inteira com uma via só (antes eram duas vias na mesma folha). Cabeçalho com nome, subtítulos e registro; paciente; medicamentos com quantidade por extenso e posologia; data e assinatura; rodapé com endereço e contato. Prescrições longas continuam numa folha seguinte ("continuação"). Vale para a receita avulsa, a prescrição rápida e o receituário simples do LME.
